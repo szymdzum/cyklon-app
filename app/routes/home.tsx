@@ -1,24 +1,38 @@
 import type { Route } from "./+types/home";
+import { data } from "react-router";
 import { GameMap } from "../components/map/GameMap";
 import { createSupabaseServerClient } from "../lib/supabase.server";
+import { VenueSchema } from "../types/venue";
+import { z } from "zod/v4";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_args: Route.MetaArgs) {
   return [
-    { title: "Cyklon - Znajdź graczy w swojej okolicy" },
+    { title: "Cyklon - Znajdz graczy w swojej okolicy" },
     {
       name: "description",
       content:
-        "Mapa graczy i wydarzeń planszówkowych w Polsce. Znajdź ludzi do gry blisko siebie.",
+        "Mapa graczy i wydarzen planszowkowych w Polsce. Znajdz ludzi do gry blisko siebie.",
     },
   ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { supabase } = createSupabaseServerClient(request);
+  const { supabase, headers } = createSupabaseServerClient(request);
 
-  const { data: venues } = await supabase.rpc("get_venues");
+  const { data: rows, error } = await supabase.rpc("get_venues");
 
-  return { venues: venues ?? [] };
+  if (error) {
+    throw new Response("Failed to load venues", { status: 500 });
+  }
+
+  const result = z.array(VenueSchema).safeParse(rows);
+
+  if (!result.success) {
+    console.error("Venue validation failed", result.error.issues);
+    throw new Response("Invalid venue data", { status: 500 });
+  }
+
+  return data({ venues: result.data }, { headers });
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
