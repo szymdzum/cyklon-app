@@ -1,72 +1,72 @@
-import type { Route } from "./+types/event-new";
-import { Form, redirect, data } from "react-router";
-import { FormattedMessage } from "react-intl";
-import { supabaseContext, userContext } from "../middleware/context";
-import { requireUser } from "../middleware/auth";
-import { PageShell } from "../components/PageShell";
-import { useTranslation } from "../hooks/useTranslation";
-import { EVENT_TYPES, EXPERIENCE_LEVELS } from "../types/event";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Label } from "../components/ui/label";
+import { FormattedMessage } from 'react-intl';
+import { Form, redirect, data } from 'react-router';
+
+import { PageShell } from '../components/PageShell';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { useTranslation } from '../hooks/useTranslation';
+import { requireUser } from '../middleware/auth';
+import { supabaseContext, requireUserFromContext } from '../middleware/context';
+import { EVENT_TYPES, EXPERIENCE_LEVELS } from '../types/event';
+
+import type { Route } from './+types/event-new';
 
 export function meta(_args: Route.MetaArgs) {
-  return [{ title: "Nowe wydarzenie | Cyklon" }];
+  return [{ title: 'Nowe wydarzenie | Cyklon' }];
 }
 
 export const middleware: Route.MiddlewareFunction[] = [requireUser];
 
 export async function loader({ context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
-  const user = context.get(userContext)!;
+  const user = requireUserFromContext(context);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("id", user.id)
-    .single();
+  const { data: profile } = await supabase.from('profiles').select('id').eq('id', user.id).single();
 
-  if (!profile) throw redirect("/profile?redirectTo=/event/new");
+  if (!profile) throw redirect('/profile?redirectTo=/event/new');
 
   const { data: venues } = await supabase
-    .from("venues")
-    .select("id, name, city, location")
-    .order("city");
+    .from('venues')
+    .select('id, name, city, location')
+    .order('city');
 
   return { venues: venues ?? [] };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
   const supabase = context.get(supabaseContext);
-  const user = context.get(userContext)!;
+  const user = requireUserFromContext(context);
 
   const formData = await request.formData();
 
-  const venueId = formData.get("venue_id") ? String(formData.get("venue_id")) : null;
-  const customLocation = formData.get("custom_location") ? String(formData.get("custom_location")) : null;
-  const lng = Number(formData.get("lng"));
-  const lat = Number(formData.get("lat"));
+  const venueId = formData.get('venue_id') ? String(formData.get('venue_id')) : null;
+  const customLocation = formData.get('custom_location')
+    ? String(formData.get('custom_location'))
+    : null;
+  const lng = Number(formData.get('lng'));
+  const lat = Number(formData.get('lat'));
 
   const { data: event, error } = await supabase
-    .from("events")
+    .from('events')
     .insert({
-      type: String(formData.get("type")),
-      title: String(formData.get("title")),
+      type: String(formData.get('type')),
+      title: String(formData.get('title')),
       host_id: user.id,
       venue_id: venueId,
       custom_location: customLocation,
       location: `SRID=4326;POINT(${lng} ${lat})`,
-      date: String(formData.get("date")),
-      start_time: String(formData.get("start_time")),
-      end_time: formData.get("end_time") ? String(formData.get("end_time")) : null,
-      min_players: Number(formData.get("min_players")),
-      max_players: Number(formData.get("max_players")),
-      experience: String(formData.get("experience")),
-      description: formData.get("description") ? String(formData.get("description")) : null,
+      date: String(formData.get('date')),
+      start_time: String(formData.get('start_time')),
+      end_time: formData.get('end_time') ? String(formData.get('end_time')) : null,
+      min_players: Number(formData.get('min_players')),
+      max_players: Number(formData.get('max_players')),
+      experience: String(formData.get('experience')),
+      description: formData.get('description') ? String(formData.get('description')) : null,
       games: [],
     })
-    .select("id")
+    .select('id')
     .single();
 
   if (error) {
@@ -81,11 +81,9 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
   const { venues } = loaderData;
 
   return (
-    <PageShell title={t("event.newTitle")}>
+    <PageShell title={t('event.newTitle')}>
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 max-w-lg mx-auto">
-        {actionData?.error && (
-          <p className="text-sm text-red-600 mb-4">{actionData.error}</p>
-        )}
+        {actionData?.error && <p className="text-sm text-red-600 mb-4">{actionData.error}</p>}
 
         <Form method="post" className="space-y-4">
           <div>
@@ -97,7 +95,7 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
               name="title"
               type="text"
               required
-              placeholder={t("event.titlePlaceholder")}
+              placeholder={t('event.titlePlaceholder')}
             />
           </div>
 
@@ -128,7 +126,7 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
               name="venue_id"
               className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
             >
-              <option value="">{t("event.customLocation")}</option>
+              <option value="">{t('event.customLocation')}</option>
               {venues.map((v: { id: string; name: string; city: string }) => (
                 <option key={v.id} value={v.id}>
                   {v.name} ({v.city})
@@ -145,23 +143,13 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
               <Label htmlFor="date" className="mb-1">
                 <FormattedMessage id="event.date" />
               </Label>
-              <Input
-                id="date"
-                name="date"
-                type="date"
-                required
-              />
+              <Input id="date" name="date" type="date" required />
             </div>
             <div>
               <Label htmlFor="start_time" className="mb-1">
                 <FormattedMessage id="event.startTime" />
               </Label>
-              <Input
-                id="start_time"
-                name="start_time"
-                type="time"
-                required
-              />
+              <Input id="start_time" name="start_time" type="time" required />
             </div>
           </div>
 
@@ -221,7 +209,7 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
               id="description"
               name="description"
               rows={3}
-              placeholder={t("event.descriptionPlaceholder")}
+              placeholder={t('event.descriptionPlaceholder')}
             />
           </div>
 

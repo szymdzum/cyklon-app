@@ -1,9 +1,6 @@
-import {
-  createServerClient,
-  parseCookieHeader,
-  serializeCookieHeader,
-} from "@supabase/ssr";
-import { env } from "./env.server";
+import { createServerClient, parseCookieHeader, serializeCookieHeader } from '@supabase/ssr';
+
+import { env } from './env.server';
 
 export function createSupabaseServerClient(request: Request) {
   const headers = new Headers();
@@ -11,16 +8,14 @@ export function createSupabaseServerClient(request: Request) {
   const supabase = createServerClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
     cookies: {
       getAll() {
-        return parseCookieHeader(request.headers.get("Cookie") ?? "").map(
-          (c) => ({ name: c.name, value: c.value ?? "" })
-        );
+        return parseCookieHeader(request.headers.get('Cookie') ?? '').map((c) => ({
+          name: c.name,
+          value: c.value ?? '',
+        }));
       },
       setAll(cookiesToSet) {
         for (const { name, value, options } of cookiesToSet) {
-          headers.append(
-            "Set-Cookie",
-            serializeCookieHeader(name, value, options)
-          );
+          headers.append('Set-Cookie', serializeCookieHeader(name, value, options));
         }
       },
     },

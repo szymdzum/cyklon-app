@@ -1,15 +1,16 @@
-import type { MiddlewareFunction } from "react-router";
+import { createSupabaseServerClient } from '../lib/supabase.server';
+
+import { supabaseContext, supabaseHeadersContext, userContext } from './context';
+
+import type { MiddlewareFunction } from 'react-router';
 
 type ServerMiddleware = MiddlewareFunction<Response>;
-import { createSupabaseServerClient } from "../lib/supabase.server";
-import { supabaseContext, supabaseHeadersContext, userContext } from "./context";
 
-export const supabaseMiddleware: ServerMiddleware = async (
-  { request, context },
-  next,
-) => {
+export const supabaseMiddleware: ServerMiddleware = async ({ request, context }, next) => {
   const { supabase, headers } = createSupabaseServerClient(request);
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   context.set(supabaseContext, supabase);
   context.set(supabaseHeadersContext, headers);

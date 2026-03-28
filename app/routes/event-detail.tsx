@@ -1,22 +1,22 @@
-import type { Route } from "./+types/event-detail";
-import { data } from "react-router";
-import { FormattedMessage } from "react-intl";
-import { Map, Marker } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { z } from "zod/v4";
-import { supabaseContext, userContext } from "../middleware/context";
-import { EventSchema } from "../types/event";
-import { MAP_STYLE } from "../lib/constants";
-import { MapPin } from "../components/map/MapPin";
-import { PageShell } from "../components/PageShell";
-import { useTranslation } from "../hooks/useTranslation";
-import { Badge } from "../components/ui/badge";
+import { FormattedMessage } from 'react-intl';
+import { Map, Marker } from 'react-map-gl/maplibre';
+import { data } from 'react-router';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { z } from 'zod/v4';
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { MapPin } from '../components/map/MapPin';
+import { PageShell } from '../components/PageShell';
+import { Badge } from '../components/ui/badge';
+import { MAP_STYLE } from '../lib/constants';
+import { supabaseContext, userContext } from '../middleware/context';
+import { EventSchema } from '../types/event';
+
+import type { Route } from './+types/event-detail';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function meta({ data }: Route.MetaArgs) {
-  if (!data) return [{ title: "Nie znaleziono" }];
+  if (!data) return [{ title: 'Nie znaleziono' }];
   return [{ title: `${data.event.title} | Cyklon` }];
 }
 
@@ -26,15 +26,15 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
   const user = context.get(userContext);
 
-  const { data: rows, error } = await supabase.rpc("get_upcoming_events");
+  const { data: rows, error } = await supabase.rpc('get_upcoming_events');
 
-  if (error) throw new Response("Failed to load event", { status: 500 });
+  if (error) throw new Response('Failed to load event', { status: 500 });
 
   const result = z.array(EventSchema).safeParse(rows);
 
   if (!result.success) {
-    console.error("Event validation failed", result.error.issues);
-    throw new Response("Invalid event data", { status: 500 });
+    console.error('Event validation failed', result.error.issues);
+    throw new Response('Invalid event data', { status: 500 });
   }
 
   const event = result.data.find((e) => e.id === params.id);
@@ -43,13 +43,10 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return { event, userId: user?.id ?? null };
 }
 
-export default function EventDetailPage({
-  loaderData,
-}: Route.ComponentProps) {
-  const { event, userId } = loaderData;
-  const { t } = useTranslation();
+export default function EventDetailPage({ loaderData }: Route.ComponentProps) {
+  const { event } = loaderData;
 
-  const locationLabel = event.venue_name ?? event.custom_location ?? "";
+  const locationLabel = event.venue_name ?? event.custom_location ?? '';
 
   return (
     <PageShell title={event.title}>
@@ -61,15 +58,11 @@ export default function EventDetailPage({
               latitude: event.lat,
               zoom: 14,
             }}
-            style={{ width: "100%", height: "100%" }}
+            style={{ width: '100%', height: '100%' }}
             mapStyle={MAP_STYLE}
             interactive={false}
           >
-            <Marker
-              longitude={event.lng}
-              latitude={event.lat}
-              anchor="bottom"
-            >
+            <Marker longitude={event.lng} latitude={event.lat} anchor="bottom">
               <MapPin color="#16a34a" />
             </Marker>
           </Map>
@@ -81,7 +74,7 @@ export default function EventDetailPage({
               <FormattedMessage id={`event.type.${event.type}`} />
             </Badge>
             <Badge variant="secondary" className="bg-gray-100 text-gray-700">
-              <FormattedMessage id={`event.experience.${event.experience ?? "any"}`} />
+              <FormattedMessage id={`event.experience.${event.experience ?? 'any'}`} />
             </Badge>
           </div>
 
@@ -90,7 +83,10 @@ export default function EventDetailPage({
               <dt className="text-gray-400 w-24 shrink-0">
                 <FormattedMessage id="event.date" />
               </dt>
-              <dd>{event.date} {event.start_time.slice(0, 5)}{event.end_time ? ` - ${event.end_time.slice(0, 5)}` : ""}</dd>
+              <dd>
+                {event.date} {event.start_time.slice(0, 5)}
+                {event.end_time ? ` - ${event.end_time.slice(0, 5)}` : ''}
+              </dd>
             </div>
 
             <div className="flex gap-2">
@@ -123,10 +119,7 @@ export default function EventDetailPage({
           )}
 
           <p className="text-xs text-gray-400">
-            <FormattedMessage
-              id="event.hostedBy"
-              values={{ host: event.host_username }}
-            />
+            <FormattedMessage id="event.hostedBy" values={{ host: event.host_username }} />
           </p>
         </div>
       </div>

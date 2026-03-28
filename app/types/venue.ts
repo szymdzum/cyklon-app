@@ -1,13 +1,6 @@
-import { z } from "zod/v4";
+import { z } from 'zod/v4';
 
-export const VENUE_TYPES = [
-  "cafe",
-  "store",
-  "pub",
-  "library",
-  "club",
-  "other",
-] as const;
+export const VENUE_TYPES = ['cafe', 'store', 'pub', 'library', 'club', 'other'] as const;
 
 export type VenueType = (typeof VENUE_TYPES)[number];
 

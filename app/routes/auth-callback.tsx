@@ -1,11 +1,13 @@
-import type { Route } from "./+types/auth-callback";
-import { redirect } from "react-router";
-import { supabaseContext } from "../middleware/context";
+import { redirect } from 'react-router';
+
+import { supabaseContext } from '../middleware/context';
+
+import type { Route } from './+types/auth-callback';
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const code = url.searchParams.get("code");
-  const redirectTo = url.searchParams.get("redirectTo") ?? "/";
+  const code = url.searchParams.get('code');
+  const redirectTo = url.searchParams.get('redirectTo') ?? '/';
 
   if (code) {
     const supabase = context.get(supabaseContext);
@@ -15,10 +17,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       return redirect(redirectTo);
     }
 
-    console.error("Auth callback error:", error.message);
+    console.error('Auth callback error:', error.message);
   }
 
-  return redirect("/login");
+  return redirect('/login');
 }
 
 export default function AuthCallback() {

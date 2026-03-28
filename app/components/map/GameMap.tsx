@@ -1,29 +1,21 @@
-import { useState, useMemo, useCallback, useRef } from "react";
-import {
-  Map,
-  Marker,
-  NavigationControl,
-  type MapRef,
-} from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { Link } from "react-router";
-import { FormattedMessage } from "react-intl";
-import type { Venue } from "../../types/venue";
-import { MAP_STYLE, VENUE_COLORS } from "../../lib/constants";
-import { MapPin } from "./MapPin";
-import { VenuePanel } from "./VenuePanel";
-import { Button } from "../ui/button";
+import { useState, useMemo, useCallback, useRef } from 'react';
+import { FormattedMessage } from 'react-intl';
+import { Map, Marker, NavigationControl, type MapRef } from 'react-map-gl/maplibre';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { Link } from 'react-router';
+
+import { MAP_STYLE, VENUE_COLORS } from '../../lib/constants';
+import { Button } from '../ui/button';
+
+import { MapPin } from './MapPin';
+import { VenuePanel } from './VenuePanel';
+
+import type { Venue } from '../../types/venue';
 
 const POLAND_CENTER = { longitude: 19.1, latitude: 51.9 };
 const INITIAL_ZOOM = 6;
 
-export function GameMap({
-  venues,
-  isLoggedIn,
-}: {
-  venues: Venue[];
-  isLoggedIn: boolean;
-}) {
+export function GameMap({ venues, isLoggedIn }: { venues: Venue[]; isLoggedIn: boolean }) {
   const [selected, setSelected] = useState<Venue | null>(null);
   const mapRef = useRef<MapRef>(null);
 
@@ -52,7 +44,7 @@ export function GameMap({
           <MapPin color={VENUE_COLORS[venue.type]} />
         </Marker>
       )),
-    [venues, handleSelect]
+    [venues, handleSelect],
   );
 
   return (
@@ -94,16 +86,14 @@ export function GameMap({
         </div>
       </nav>
 
-      {selected && (
-        <VenuePanel venue={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <VenuePanel venue={selected} onClose={() => setSelected(null)} />}
       <Map
         ref={mapRef}
         initialViewState={{
           ...POLAND_CENTER,
           zoom: INITIAL_ZOOM,
         }}
-        style={{ width: "100%", height: "100%" }}
+        style={{ width: '100%', height: '100%' }}
         mapStyle={MAP_STYLE}
         onClick={() => setSelected(null)}
       >

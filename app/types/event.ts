@@ -1,8 +1,8 @@
-import { z } from "zod/v4";
+import { z } from 'zod/v4';
 
-export const EVENT_TYPES = ["open-table", "scheduled"] as const;
-export const EVENT_STATUSES = ["open", "full", "cancelled", "completed"] as const;
-export const EXPERIENCE_LEVELS = ["beginner", "intermediate", "experienced", "any"] as const;
+export const EVENT_TYPES = ['open-table', 'scheduled'] as const;
+export const EVENT_STATUSES = ['open', 'full', 'cancelled', 'completed'] as const;
+export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'experienced', 'any'] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
 export type EventStatus = (typeof EVENT_STATUSES)[number];

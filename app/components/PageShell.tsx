@@ -1,14 +1,14 @@
-import { Link } from "react-router";
-import { FormattedMessage } from "react-intl";
+import { FormattedMessage } from 'react-intl';
+import { Link } from 'react-router';
 
 const MAX_WIDTH_CLASSES = {
-  "2xl": "max-w-2xl",
-  "3xl": "max-w-3xl",
+  '2xl': 'max-w-2xl',
+  '3xl': 'max-w-3xl',
 } as const;
 
 export function PageShell({
   title,
-  maxWidth = "3xl",
+  maxWidth = '3xl',
   children,
 }: {
   title: string;
@@ -27,9 +27,7 @@ export function PageShell({
           <h1 className="text-lg font-semibold">{title}</h1>
         </div>
       </header>
-      <main className={`${widthClass} mx-auto p-4 space-y-6`}>
-        {children}
-      </main>
+      <main className={`${widthClass} mx-auto p-4 space-y-6`}>{children}</main>
     </div>
   );
 }

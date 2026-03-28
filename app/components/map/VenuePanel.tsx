@@ -1,30 +1,21 @@
-import { Link } from "react-router";
-import { FormattedMessage } from "react-intl";
-import type { Venue } from "../../types/venue";
-import { useTranslation } from "../../hooks/useTranslation";
-import { safeHostname } from "../../lib/url";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { FormattedMessage } from 'react-intl';
+import { Link } from 'react-router';
 
-export function VenuePanel({
-  venue,
-  onClose,
-}: {
-  venue: Venue;
-  onClose: () => void;
-}) {
+import { useTranslation } from '../../hooks/useTranslation';
+import { safeHostname } from '../../lib/url';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+
+import type { Venue } from '../../types/venue';
+
+export function VenuePanel({ venue, onClose }: { venue: Venue; onClose: () => void }) {
   const { t } = useTranslation();
 
   return (
     <div className="absolute top-12 left-0 bottom-0 w-80 bg-white shadow-lg z-20 overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
         <h2 className="text-base font-semibold truncate pr-2">{venue.name}</h2>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onClose}
-          aria-label={t("venue.close")}
-        >
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t('venue.close')}>
           &times;
         </Button>
       </div>
@@ -40,9 +31,7 @@ export function VenuePanel({
         <div className="text-sm text-gray-700">{venue.address}</div>
 
         {venue.description && (
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {venue.description}
-          </p>
+          <p className="text-sm text-gray-600 leading-relaxed">{venue.description}</p>
         )}
 
         {venue.website && (
