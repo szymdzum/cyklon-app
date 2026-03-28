@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 const EnvSchema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_ANON_KEY: z.string().min(1),
+  SITE_URL: z.url(),
 });
 
 function validateEnv() {
