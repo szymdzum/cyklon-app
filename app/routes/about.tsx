@@ -10,7 +10,7 @@ export function meta(_args: Route.MetaArgs) {
     { title: 'O projekcie | Cyklon' },
     {
       name: 'description',
-      content: 'Cyklon - platforma do znajdowania graczy planszowkowych w Polsce.',
+      content: 'Cyklon - platforma do znajdowania graczy planszówkowych w Polsce.',
     },
   ];
 }

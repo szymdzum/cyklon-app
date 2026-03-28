@@ -9,10 +9,10 @@ import type { Route } from './+types/home';
 
 export function meta(_args: Route.MetaArgs) {
   return [
-    { title: 'Cyklon - Znajdz graczy w swojej okolicy' },
+    { title: 'Cyklon - Znajdź graczy w swojej okolicy' },
     {
       name: 'description',
-      content: 'Mapa graczy i wydarzen planszowkowych w Polsce. Znajdz ludzi do gry blisko siebie.',
+      content: 'Mapa graczy i wydarzeń planszówkowych w Polsce. Znajdź ludzi do gry blisko siebie.',
     },
   ];
 }
