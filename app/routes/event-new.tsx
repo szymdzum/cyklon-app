@@ -12,6 +12,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import { requireUser } from '../middleware/auth';
 import { supabaseContext, requireUserFromContext } from '../middleware/context';
 import { EVENT_TYPES, EXPERIENCE_LEVELS } from '../types/event';
+import { VenueOptionSchema } from '../types/venue';
 
 import type { Route } from './+types/event-new';
 
@@ -29,12 +30,14 @@ export async function loader({ context }: Route.LoaderArgs) {
 
   if (!profile) throw redirect('/profile?redirectTo=/event/new');
 
-  const { data: venues } = await supabase
-    .from('venues')
-    .select('id, name, city, location')
-    .order('city');
+  const { data: rows } = await supabase.from('venues').select('id, name, city').order('city');
 
-  return { venues: venues ?? [] };
+  const venues = z
+    .array(VenueOptionSchema)
+    .catch([])
+    .parse(rows ?? []);
+
+  return { venues };
 }
 
 const EventFormSchema = z.object({
@@ -149,7 +152,7 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
             </Label>
             <Select id="venue_id" name="venue_id">
               <option value="">{t('event.customLocation')}</option>
-              {venues.map((v: { id: string; name: string; city: string }) => (
+              {venues.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name} ({v.city})
                 </option>

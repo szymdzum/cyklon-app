@@ -28,3 +28,11 @@ export const VenueDetailSchema = VenueSchema.extend({
 });
 
 export type VenueDetail = z.infer<typeof VenueDetailSchema>;
+
+export const VenueOptionSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  city: z.string(),
+});
+
+export type VenueOption = z.infer<typeof VenueOptionSchema>;

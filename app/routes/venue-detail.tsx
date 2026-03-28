@@ -1,6 +1,5 @@
 import { FormattedMessage } from 'react-intl';
 import { Map, Marker } from 'react-map-gl/maplibre';
-import { data } from 'react-router';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { z } from 'zod/v4';
 
@@ -8,6 +7,7 @@ import { MapPin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
 import { MAP_STYLE, UUID_RE, VENUE_COLORS } from '../lib/constants';
+import { notFound, serverError } from '../lib/errors.server';
 import { safeHostname } from '../lib/url';
 import { supabaseContext } from '../middleware/context';
 import { VenueDetailSchema } from '../types/venue';
@@ -26,7 +26,7 @@ export function meta({ data: venue }: Route.MetaArgs) {
 }
 
 export async function loader({ params, context }: Route.LoaderArgs) {
-  if (!UUID_RE.test(params.id)) throw data(null, { status: 404 });
+  if (!UUID_RE.test(params.id)) notFound();
 
   const supabase = context.get(supabaseContext);
 
@@ -34,17 +34,17 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     venue_id: params.id,
   });
 
-  if (error) throw new Response('Failed to load venue', { status: 500 });
+  if (error) serverError('Failed to load venue');
 
   const result = z.array(VenueDetailSchema).safeParse(rows);
 
   if (!result.success) {
     console.error('Venue detail validation failed', result.error.issues);
-    throw new Response('Invalid venue data', { status: 500 });
+    serverError('Invalid venue data');
   }
 
   const venue = result.data[0];
-  if (!venue) throw data(null, { status: 404 });
+  if (!venue) notFound();
 
   return venue;
 }

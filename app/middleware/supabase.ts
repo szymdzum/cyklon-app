@@ -9,11 +9,11 @@ type ServerMiddleware = MiddlewareFunction<Response>;
 export const supabaseMiddleware: ServerMiddleware = async ({ request, context }, next) => {
   const { supabase, headers } = createSupabaseServerClient(request);
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
   context.set(supabaseContext, supabase);
-  context.set(userContext, user);
+  context.set(userContext, session?.user ?? null);
 
   const response = await next();
 

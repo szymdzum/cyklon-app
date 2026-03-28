@@ -1,6 +1,5 @@
 import { FormattedMessage } from 'react-intl';
 import { Map, Marker } from 'react-map-gl/maplibre';
-import { data } from 'react-router';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { z } from 'zod/v4';
 
@@ -8,6 +7,7 @@ import { MapPin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
 import { MAP_STYLE, UUID_RE } from '../lib/constants';
+import { notFound, serverError } from '../lib/errors.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { EventSchema } from '../types/event';
 
@@ -19,7 +19,7 @@ export function meta({ data }: Route.MetaArgs) {
 }
 
 export async function loader({ params, context }: Route.LoaderArgs) {
-  if (!UUID_RE.test(params.id)) throw data(null, { status: 404 });
+  if (!UUID_RE.test(params.id)) notFound();
 
   const supabase = context.get(supabaseContext);
   const user = context.get(userContext);
@@ -28,17 +28,17 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     event_id: params.id,
   });
 
-  if (error) throw new Response('Failed to load event', { status: 500 });
+  if (error) serverError('Failed to load event');
 
   const result = z.array(EventSchema).safeParse(rows);
 
   if (!result.success) {
     console.error('Event validation failed', result.error.issues);
-    throw new Response('Invalid event data', { status: 500 });
+    serverError('Invalid event data');
   }
 
   const event = result.data[0];
-  if (!event) throw data(null, { status: 404 });
+  if (!event) notFound();
 
   return { event, userId: user?.id ?? null };
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
 
 import { GameMap } from '../components/map/GameMap';
+import { serverError } from '../lib/errors.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { VenueSchema } from '../types/venue';
 
@@ -22,15 +23,13 @@ export async function loader({ context }: Route.LoaderArgs) {
 
   const { data: rows, error } = await supabase.rpc('get_venues');
 
-  if (error) {
-    throw new Response('Failed to load venues', { status: 500 });
-  }
+  if (error) serverError('Failed to load venues');
 
   const result = z.array(VenueSchema).safeParse(rows);
 
   if (!result.success) {
     console.error('Venue validation failed', result.error.issues);
-    throw new Response('Invalid venue data', { status: 500 });
+    serverError('Invalid venue data');
   }
 
   return { venues: result.data, isLoggedIn: !!user };
