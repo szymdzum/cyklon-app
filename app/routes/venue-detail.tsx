@@ -7,14 +7,12 @@ import { z } from 'zod/v4';
 import { MapPin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
-import { MAP_STYLE, VENUE_COLORS } from '../lib/constants';
+import { MAP_STYLE, UUID_RE, VENUE_COLORS } from '../lib/constants';
 import { safeHostname } from '../lib/url';
 import { supabaseContext } from '../middleware/context';
 import { VenueDetailSchema } from '../types/venue';
 
 import type { Route } from './+types/venue-detail';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function meta({ data: venue }: Route.MetaArgs) {
   if (!venue) return [{ title: 'Nie znaleziono' }];

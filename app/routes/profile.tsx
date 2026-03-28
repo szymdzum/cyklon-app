@@ -1,13 +1,16 @@
 import { FormattedMessage } from 'react-intl';
 import { Form, redirect, data } from 'react-router';
+import { z } from 'zod/v4';
 
 import { PageShell } from '../components/PageShell';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { useTranslation } from '../hooks/useTranslation';
+import { safeRedirectPath } from '../lib/redirect';
 import { requireUser } from '../middleware/auth';
 import { supabaseContext, requireUserFromContext } from '../middleware/context';
+import { ProfileSchema } from '../types/profile';
 
 import type { Route } from './+types/profile';
 
@@ -21,25 +24,42 @@ export async function loader({ context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
   const user = requireUserFromContext(context);
 
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+  const { data: row } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+
+  const result = row ? ProfileSchema.safeParse(row) : null;
+  const profile = result?.success ? result.data : null;
 
   return { user, profile };
 }
+
+const ProfileFormSchema = z.object({
+  username: z.string().min(1).max(50),
+  city: z.string().min(1).max(100),
+  bgg_username: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.string().max(50))),
+});
 
 export async function action({ request, context }: Route.ActionArgs) {
   const supabase = context.get(supabaseContext);
   const user = requireUserFromContext(context);
 
   const formData = await request.formData();
-  const username = String(formData.get('username'));
-  const city = String(formData.get('city'));
-  const bgg_username = formData.get('bgg_username') ? String(formData.get('bgg_username')) : null;
+  const raw = Object.fromEntries(formData);
+  const result = ProfileFormSchema.safeParse(raw);
+
+  if (!result.success) {
+    return data({ error: z.prettifyError(result.error) });
+  }
+
+  const v = result.data;
 
   const { error } = await supabase.from('profiles').upsert({
     id: user.id,
-    username,
-    city,
-    bgg_username,
+    username: v.username,
+    city: v.city,
+    bgg_username: v.bgg_username,
   });
 
   if (error) {
@@ -47,7 +67,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   const redirectTo = new URL(request.url).searchParams.get('redirectTo');
-  if (redirectTo) return redirect(redirectTo);
+  if (redirectTo) return redirect(safeRedirectPath(redirectTo));
 
   return data({ saved: true });
 }

@@ -7,13 +7,11 @@ import { z } from 'zod/v4';
 import { MapPin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
-import { MAP_STYLE } from '../lib/constants';
+import { MAP_STYLE, UUID_RE } from '../lib/constants';
 import { supabaseContext, userContext } from '../middleware/context';
 import { EventSchema } from '../types/event';
 
 import type { Route } from './+types/event-detail';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function meta({ data }: Route.MetaArgs) {
   if (!data) return [{ title: 'Nie znaleziono' }];
@@ -26,7 +24,9 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
   const user = context.get(userContext);
 
-  const { data: rows, error } = await supabase.rpc('get_upcoming_events');
+  const { data: rows, error } = await supabase.rpc('get_event_by_id', {
+    event_id: params.id,
+  });
 
   if (error) throw new Response('Failed to load event', { status: 500 });
 
@@ -37,7 +37,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     throw new Response('Invalid event data', { status: 500 });
   }
 
-  const event = result.data.find((e) => e.id === params.id);
+  const event = result.data[0];
   if (!event) throw data(null, { status: 404 });
 
   return { event, userId: user?.id ?? null };

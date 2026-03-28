@@ -1,10 +1,12 @@
 import { FormattedMessage } from 'react-intl';
 import { Form, redirect, data } from 'react-router';
+import { z } from 'zod/v4';
 
 import { PageShell } from '../components/PageShell';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Select } from '../components/ui/select';
 import { Textarea } from '../components/ui/textarea';
 import { useTranslation } from '../hooks/useTranslation';
 import { requireUser } from '../middleware/auth';
@@ -35,35 +37,64 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { venues: venues ?? [] };
 }
 
+const EventFormSchema = z.object({
+  title: z.string().min(1).max(200),
+  type: z.enum(EVENT_TYPES),
+  venue_id: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.uuid())),
+  custom_location: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.string().max(200))),
+  lng: z.coerce.number().min(-180).max(180).finite(),
+  lat: z.coerce.number().min(-90).max(90).finite(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  start_time: z.string().regex(/^\d{2}:\d{2}$/),
+  end_time: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.string().regex(/^\d{2}:\d{2}$/))),
+  min_players: z.coerce.number().int().min(2).max(20),
+  max_players: z.coerce.number().int().min(2).max(20),
+  experience: z.enum(EXPERIENCE_LEVELS),
+  description: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.string().max(2000))),
+});
+
 export async function action({ request, context }: Route.ActionArgs) {
   const supabase = context.get(supabaseContext);
   const user = requireUserFromContext(context);
 
   const formData = await request.formData();
+  const raw = Object.fromEntries(formData);
+  const result = EventFormSchema.safeParse(raw);
 
-  const venueId = formData.get('venue_id') ? String(formData.get('venue_id')) : null;
-  const customLocation = formData.get('custom_location')
-    ? String(formData.get('custom_location'))
-    : null;
-  const lng = Number(formData.get('lng'));
-  const lat = Number(formData.get('lat'));
+  if (!result.success) {
+    return data({ error: z.prettifyError(result.error) });
+  }
+
+  const v = result.data;
 
   const { data: event, error } = await supabase
     .from('events')
     .insert({
-      type: String(formData.get('type')),
-      title: String(formData.get('title')),
+      type: v.type,
+      title: v.title,
       host_id: user.id,
-      venue_id: venueId,
-      custom_location: customLocation,
-      location: `SRID=4326;POINT(${lng} ${lat})`,
-      date: String(formData.get('date')),
-      start_time: String(formData.get('start_time')),
-      end_time: formData.get('end_time') ? String(formData.get('end_time')) : null,
-      min_players: Number(formData.get('min_players')),
-      max_players: Number(formData.get('max_players')),
-      experience: String(formData.get('experience')),
-      description: formData.get('description') ? String(formData.get('description')) : null,
+      venue_id: v.venue_id,
+      custom_location: v.custom_location,
+      location: `SRID=4326;POINT(${v.lng} ${v.lat})`,
+      date: v.date,
+      start_time: v.start_time,
+      end_time: v.end_time,
+      min_players: v.min_players,
+      max_players: v.max_players,
+      experience: v.experience,
+      description: v.description,
       games: [],
     })
     .select('id')
@@ -103,36 +134,27 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
             <Label htmlFor="type" className="mb-1">
               <FormattedMessage id="event.type" />
             </Label>
-            <select
-              id="type"
-              name="type"
-              required
-              className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            >
+            <Select id="type" name="type" required>
               {EVENT_TYPES.map((et) => (
                 <option key={et} value={et}>
                   {t(`event.type.${et}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <Label htmlFor="venue_id" className="mb-1">
               <FormattedMessage id="event.location" />
             </Label>
-            <select
-              id="venue_id"
-              name="venue_id"
-              className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            >
+            <Select id="venue_id" name="venue_id">
               <option value="">{t('event.customLocation')}</option>
               {venues.map((v: { id: string; name: string; city: string }) => (
                 <option key={v.id} value={v.id}>
                   {v.name} ({v.city})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <input type="hidden" name="lng" value="19.02" />
@@ -188,17 +210,13 @@ export default function EventNew({ loaderData, actionData }: Route.ComponentProp
             <Label htmlFor="experience" className="mb-1">
               <FormattedMessage id="event.experience" />
             </Label>
-            <select
-              id="experience"
-              name="experience"
-              className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            >
+            <Select id="experience" name="experience">
               {EXPERIENCE_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {t(`event.experience.${level}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>

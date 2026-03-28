@@ -4,10 +4,6 @@ export const EVENT_TYPES = ['open-table', 'scheduled'] as const;
 export const EVENT_STATUSES = ['open', 'full', 'cancelled', 'completed'] as const;
 export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'experienced', 'any'] as const;
 
-export type EventType = (typeof EVENT_TYPES)[number];
-export type EventStatus = (typeof EVENT_STATUSES)[number];
-export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
-
 export const GameSchema = z.object({
   bgg_id: z.number(),
   name: z.string(),
@@ -17,8 +13,6 @@ export const GameSchema = z.object({
   weight: z.nullable(z.number()),
   playing_time: z.nullable(z.number()),
 });
-
-export type Game = z.infer<typeof GameSchema>;
 
 export const EventSchema = z.object({
   id: z.uuid(),
@@ -43,5 +37,3 @@ export const EventSchema = z.object({
   confirmed_count: z.number(),
   created_at: z.string(),
 });
-
-export type GameEvent = z.infer<typeof EventSchema>;

@@ -1,5 +1,6 @@
 import { redirect } from 'react-router';
 
+import { safeRedirectPath } from '../lib/redirect';
 import { supabaseContext } from '../middleware/context';
 
 import type { Route } from './+types/auth-callback';
@@ -7,7 +8,7 @@ import type { Route } from './+types/auth-callback';
 export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
-  const redirectTo = url.searchParams.get('redirectTo') ?? '/';
+  const redirectTo = safeRedirectPath(url.searchParams.get('redirectTo'));
 
   if (code) {
     const supabase = context.get(supabaseContext);

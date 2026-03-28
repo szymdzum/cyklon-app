@@ -9,5 +9,3 @@ export const ProfileSchema = z.object({
   contact_label: z.nullable(z.string()),
   created_at: z.string(),
 });
-
-export type Profile = z.infer<typeof ProfileSchema>;
