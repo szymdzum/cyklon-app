@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { FormattedMessage } from "react-intl";
 
 const MAX_WIDTH_CLASSES = {
   "2xl": "max-w-2xl",
@@ -21,7 +22,7 @@ export function PageShell({
       <header className="bg-white border-b border-gray-200 px-4 py-3">
         <div className={`${widthClass} mx-auto flex items-center gap-4`}>
           <Link to="/" className="text-sm text-blue-600 hover:underline">
-            &larr; Mapa
+            &larr; <FormattedMessage id="nav.backToMap" />
           </Link>
           <h1 className="text-lg font-semibold">{title}</h1>
         </div>

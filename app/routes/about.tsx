@@ -1,5 +1,7 @@
 import type { Route } from "./+types/about";
+import { FormattedMessage } from "react-intl";
 import { PageShell } from "../components/PageShell";
+import { useTranslation } from "../hooks/useTranslation";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -13,37 +15,40 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export default function About() {
+  const { t } = useTranslation();
+
   return (
-    <PageShell title="O projekcie" maxWidth="2xl">
+    <PageShell title={t("about.title")} maxWidth="2xl">
       <section className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
-        <h2 className="text-xl font-bold">Czym jest Cyklon?</h2>
+        <h2 className="text-xl font-bold">
+          <FormattedMessage id="about.whatIs.title" />
+        </h2>
         <p className="text-sm text-gray-700 leading-relaxed">
-          Cyklon to platforma do znajdowania graczy i wydarzen planszowkowych w
-          Polsce. Mapa pokazuje kawiarnie planszowkowe, sklepy z grami, kluby i
-          inne miejsca gdzie mozna zagrac w gry planszowe.
+          <FormattedMessage id="about.whatIs.p1" />
         </p>
         <p className="text-sm text-gray-700 leading-relaxed">
-          Projekt powstal z prostej obserwacji: znalezienie ludzi do gry w
-          planszowki to nadal najwiekszy problem hobbystow. Grupy na Facebooku
-          pomagaja, ale brakuje jednego miejsca gdzie widac co sie dzieje w
-          Twoim miescie.
+          <FormattedMessage id="about.whatIs.p2" />
         </p>
       </section>
 
       <section className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
-        <h2 className="text-xl font-bold">Co planujemy?</h2>
+        <h2 className="text-xl font-bold">
+          <FormattedMessage id="about.planned.title" />
+        </h2>
         <ul className="text-sm text-gray-700 space-y-2 list-disc list-inside">
-          <li>Tworzenie sesji planszowkowych widocznych na mapie</li>
-          <li>Integracja z BoardGameGeek (synchronizacja kolekcji)</li>
-          <li>Grupowy dobieracz gier (co zagrac z tymi ludzmi?)</li>
-          <li>Komentarze i kontakt z organizatorem</li>
+          <li><FormattedMessage id="about.planned.sessions" /></li>
+          <li><FormattedMessage id="about.planned.bgg" /></li>
+          <li><FormattedMessage id="about.planned.picker" /></li>
+          <li><FormattedMessage id="about.planned.comments" /></li>
         </ul>
       </section>
 
       <section className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
-        <h2 className="text-xl font-bold">Kontakt</h2>
+        <h2 className="text-xl font-bold">
+          <FormattedMessage id="about.contact.title" />
+        </h2>
         <p className="text-sm text-gray-700">
-          Masz pytania, sugestie lub chcesz dodac swoje miejsce? Napisz na{" "}
+          <FormattedMessage id="about.contact.text" />{" "}
           <a
             href="mailto:szymon@kumak.dev"
             className="text-blue-600 hover:underline"

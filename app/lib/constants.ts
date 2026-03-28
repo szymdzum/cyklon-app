@@ -10,12 +10,3 @@ export const VENUE_COLORS: Record<VenueType, string> = {
   club: "#dc2626",
   other: "#6b7280",
 };
-
-export const TYPE_LABELS: Record<VenueType, string> = {
-  cafe: "Kawiarnia",
-  store: "Sklep",
-  pub: "Pub",
-  library: "Biblioteka",
-  club: "Klub",
-  other: "Inne",
-};

@@ -1,0 +1,35 @@
+{
+  "site.title": "Cyklon",
+  "site.description": "Mapa graczy i wydarzen planszowkowych w Polsce. Znajdz ludzi do gry blisko siebie.",
+  "site.tagline": "Znajdz graczy w swojej okolicy",
+
+  "nav.backToMap": "Mapa",
+
+  "venue.type.cafe": "Kawiarnia",
+  "venue.type.store": "Sklep",
+  "venue.type.pub": "Pub",
+  "venue.type.library": "Biblioteka",
+  "venue.type.club": "Klub",
+  "venue.type.other": "Inne",
+
+  "venue.phone": "Telefon",
+  "venue.openingHours": "Godziny otwarcia",
+  "venue.gameLibrary": "Biblioteka gier",
+  "venue.gameCount": "~{count} gier",
+  "venue.website": "Strona www",
+  "venue.allDetails": "Wszystkie szczegoly",
+  "venue.close": "Zamknij",
+  "venue.notFound": "Nie znaleziono",
+
+  "about.title": "O projekcie",
+  "about.whatIs.title": "Czym jest Cyklon?",
+  "about.whatIs.p1": "Cyklon to platforma do znajdowania graczy i wydarzen planszowkowych w Polsce. Mapa pokazuje kawiarnie planszowkowe, sklepy z grami, kluby i inne miejsca gdzie mozna zagrac w gry planszowe.",
+  "about.whatIs.p2": "Projekt powstal z prostej obserwacji: znalezienie ludzi do gry w planszowki to nadal najwiekszy problem hobbystow. Grupy na Facebooku pomagaja, ale brakuje jednego miejsca gdzie widac co sie dzieje w Twoim miescie.",
+  "about.planned.title": "Co planujemy?",
+  "about.planned.sessions": "Tworzenie sesji planszowkowych widocznych na mapie",
+  "about.planned.bgg": "Integracja z BoardGameGeek (synchronizacja kolekcji)",
+  "about.planned.picker": "Grupowy dobieracz gier (co zagrac z tymi ludzmi?)",
+  "about.planned.comments": "Komentarze i kontakt z organizatorem",
+  "about.contact.title": "Kontakt",
+  "about.contact.text": "Masz pytania, sugestie lub chcesz dodac swoje miejsce? Napisz na"
+}

@@ -1,11 +1,12 @@
 import type { Route } from "./+types/venue-detail";
 import { data } from "react-router";
+import { FormattedMessage } from "react-intl";
 import { Map, Marker } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { z } from "zod/v4";
 import { createSupabaseServerClient } from "../lib/supabase.server";
 import { VenueDetailSchema } from "../types/venue";
-import { MAP_STYLE, VENUE_COLORS, TYPE_LABELS } from "../lib/constants";
+import { MAP_STYLE, VENUE_COLORS } from "../lib/constants";
 import { MapPin } from "../components/map/MapPin";
 import { PageShell } from "../components/PageShell";
 import { safeHostname } from "../lib/url";
@@ -19,9 +20,7 @@ export function meta({ data: venue }: Route.MetaArgs) {
     { title: `${venue.name} - ${venue.city} | Cyklon` },
     {
       name: "description",
-      content:
-        venue.description ??
-        `${venue.name} - ${TYPE_LABELS[venue.type]} w ${venue.city}`,
+      content: venue.description ?? `${venue.name} - ${venue.city}`,
     },
   ];
 }
@@ -80,7 +79,7 @@ export default function VenueDetailPage({
         <div className="p-5 space-y-3">
           <div className="flex items-center gap-2">
             <span className="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-800">
-              {TYPE_LABELS[venue.type]}
+              <FormattedMessage id={`venue.type.${venue.type}`} />
             </span>
             <span className="text-sm text-gray-500">{venue.city}</span>
           </div>
@@ -94,7 +93,9 @@ export default function VenueDetailPage({
           <dl className="grid grid-cols-2 gap-3 text-sm pt-2">
             {venue.phone && (
               <div>
-                <dt className="text-gray-400 text-xs">Telefon</dt>
+                <dt className="text-gray-400 text-xs">
+                  <FormattedMessage id="venue.phone" />
+                </dt>
                 <dd>
                   <a
                     href={`tel:${venue.phone}`}
@@ -107,19 +108,31 @@ export default function VenueDetailPage({
             )}
             {venue.opening_hours && (
               <div>
-                <dt className="text-gray-400 text-xs">Godziny otwarcia</dt>
+                <dt className="text-gray-400 text-xs">
+                  <FormattedMessage id="venue.openingHours" />
+                </dt>
                 <dd>{venue.opening_hours}</dd>
               </div>
             )}
-            {venue.game_library_size != null && venue.game_library_size > 0 && (
-              <div>
-                <dt className="text-gray-400 text-xs">Biblioteka gier</dt>
-                <dd>~{venue.game_library_size} gier</dd>
-              </div>
-            )}
+            {venue.game_library_size != null &&
+              venue.game_library_size > 0 && (
+                <div>
+                  <dt className="text-gray-400 text-xs">
+                    <FormattedMessage id="venue.gameLibrary" />
+                  </dt>
+                  <dd>
+                    <FormattedMessage
+                      id="venue.gameCount"
+                      values={{ count: venue.game_library_size }}
+                    />
+                  </dd>
+                </div>
+              )}
             {venue.website && (
               <div>
-                <dt className="text-gray-400 text-xs">Strona www</dt>
+                <dt className="text-gray-400 text-xs">
+                  <FormattedMessage id="venue.website" />
+                </dt>
                 <dd>
                   <a
                     href={venue.website}
