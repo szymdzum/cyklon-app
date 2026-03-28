@@ -17,8 +17,14 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const user = context.get(userContext);
-  if (user) throw redirect('/');
+  const sessionUser = context.get(userContext);
+  if (sessionUser) {
+    const supabase = context.get(supabaseContext);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) throw redirect('/');
+  }
 
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get('redirectTo') ?? '/';

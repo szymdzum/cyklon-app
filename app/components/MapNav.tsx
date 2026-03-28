@@ -1,7 +1,9 @@
 import { FormattedMessage } from 'react-intl';
 import { Link } from 'react-router';
 
-import { Button } from './ui/button';
+import { cn } from '../lib/utils';
+
+import { buttonVariants } from './ui/button';
 
 export function MapNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
@@ -13,30 +15,40 @@ export function MapNav({ isLoggedIn }: { isLoggedIn: boolean }) {
         >
           Cyklon
         </Link>
-        <Link to="/about">
-          <Button variant="secondary" size="sm" className="bg-white/90 backdrop-blur shadow-sm">
-            <FormattedMessage id="about.title" />
-          </Button>
+        <Link
+          to="/about"
+          className={cn(
+            buttonVariants({ variant: 'secondary', size: 'sm' }),
+            'bg-white/90 backdrop-blur shadow-sm',
+          )}
+        >
+          <FormattedMessage id="about.title" />
         </Link>
       </div>
 
       <div className="flex items-center gap-2 pointer-events-auto">
-        <Link to="/event/new">
-          <Button size="sm" className="shadow-sm">
-            + <FormattedMessage id="nav.newEvent" />
-          </Button>
+        <Link to="/event/new" className={cn(buttonVariants({ size: 'sm' }), 'shadow-sm')}>
+          + <FormattedMessage id="nav.newEvent" />
         </Link>
         {isLoggedIn ? (
-          <Link to="/profile">
-            <Button variant="secondary" size="sm" className="bg-white/90 backdrop-blur shadow-sm">
-              <FormattedMessage id="nav.profile" />
-            </Button>
+          <Link
+            to="/profile"
+            className={cn(
+              buttonVariants({ variant: 'secondary', size: 'sm' }),
+              'bg-white/90 backdrop-blur shadow-sm',
+            )}
+          >
+            <FormattedMessage id="nav.profile" />
           </Link>
         ) : (
-          <Link to="/login">
-            <Button variant="outline" size="sm" className="bg-white/90 backdrop-blur shadow-sm">
-              <FormattedMessage id="nav.login" />
-            </Button>
+          <Link
+            to="/login"
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              'bg-white/90 backdrop-blur shadow-sm',
+            )}
+          >
+            <FormattedMessage id="nav.login" />
           </Link>
         )}
       </div>

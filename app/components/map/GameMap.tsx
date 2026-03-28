@@ -55,7 +55,7 @@ export function GameMap({ venues, isLoggedIn }: { venues: Venue[]; isLoggedIn: b
           ...POLAND_CENTER,
           zoom: INITIAL_ZOOM,
         }}
-        style={{ width: '100%', height: '100%' }}
+        style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }}
         mapStyle={MAP_STYLE}
         onClick={() => setSelected(null)}
       >
