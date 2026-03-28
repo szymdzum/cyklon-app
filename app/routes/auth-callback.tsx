@@ -1,18 +1,18 @@
 import type { Route } from "./+types/auth-callback";
 import { redirect } from "react-router";
-import { createSupabaseServerClient } from "../lib/supabase.server";
+import { supabaseContext } from "../middleware/context";
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const redirectTo = url.searchParams.get("redirectTo") ?? "/";
 
   if (code) {
-    const { supabase, headers } = createSupabaseServerClient(request);
+    const supabase = context.get(supabaseContext);
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return redirect(redirectTo, { headers });
+      return redirect(redirectTo);
     }
 
     console.error("Auth callback error:", error.message);

@@ -1,7 +1,6 @@
 import type { Route } from "./+types/home";
-import { data } from "react-router";
 import { GameMap } from "../components/map/GameMap";
-import { createSupabaseServerClient } from "../lib/supabase.server";
+import { supabaseContext, userContext } from "../middleware/context";
 import { VenueSchema } from "../types/venue";
 import { z } from "zod/v4";
 
@@ -16,8 +15,9 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const { supabase, headers } = createSupabaseServerClient(request);
+export async function loader({ context }: Route.LoaderArgs) {
+  const supabase = context.get(supabaseContext);
+  const user = context.get(userContext);
 
   const { data: rows, error } = await supabase.rpc("get_venues");
 
@@ -32,9 +32,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Response("Invalid venue data", { status: 500 });
   }
 
-  return data({ venues: result.data }, { headers });
+  return { venues: result.data, isLoggedIn: !!user };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return <GameMap venues={loaderData.venues} />;
+  return (
+    <GameMap venues={loaderData.venues} isLoggedIn={loaderData.isLoggedIn} />
+  );
 }

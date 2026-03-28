@@ -4,12 +4,13 @@ import { FormattedMessage } from "react-intl";
 import { Map, Marker } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { z } from "zod/v4";
-import { createSupabaseServerClient } from "../lib/supabase.server";
+import { supabaseContext } from "../middleware/context";
 import { VenueDetailSchema } from "../types/venue";
 import { MAP_STYLE, VENUE_COLORS } from "../lib/constants";
 import { MapPin } from "../components/map/MapPin";
 import { PageShell } from "../components/PageShell";
 import { safeHostname } from "../lib/url";
+import { Badge } from "../components/ui/badge";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,10 +26,10 @@ export function meta({ data: venue }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
   if (!UUID_RE.test(params.id)) throw data(null, { status: 404 });
 
-  const { supabase, headers } = createSupabaseServerClient(request);
+  const supabase = context.get(supabaseContext);
 
   const { data: rows, error } = await supabase.rpc("get_venue_by_id", {
     venue_id: params.id,
@@ -46,7 +47,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const venue = result.data[0];
   if (!venue) throw data(null, { status: 404 });
 
-  return data(venue, { headers });
+  return venue;
 }
 
 export default function VenueDetailPage({
@@ -78,9 +79,9 @@ export default function VenueDetailPage({
 
         <div className="p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-800">
+            <Badge variant="secondary" className="bg-amber-100 text-amber-800">
               <FormattedMessage id={`venue.type.${venue.type}`} />
-            </span>
+            </Badge>
             <span className="text-sm text-gray-500">{venue.city}</span>
           </div>
 

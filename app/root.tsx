@@ -10,7 +10,12 @@ import { IntlProvider } from "react-intl";
 
 import type { Route } from "./+types/root";
 import { DEFAULT_LOCALE, MESSAGES } from "./i18n";
+import { supabaseMiddleware } from "./middleware/supabase";
 import "./app.css";
+
+export const middleware: Route.MiddlewareFunction[] = [
+  supabaseMiddleware,
+];
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

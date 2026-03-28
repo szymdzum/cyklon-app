@@ -36,7 +36,7 @@ export default function About() {
           <FormattedMessage id="about.planned.title" />
         </h2>
         <ul className="text-sm text-gray-700 space-y-2 list-disc list-inside">
-          <li><FormattedMessage id="about.planned.sessions" /></li>
+          <li><FormattedMessage id="about.planned.events" /></li>
           <li><FormattedMessage id="about.planned.bgg" /></li>
           <li><FormattedMessage id="about.planned.picker" /></li>
           <li><FormattedMessage id="about.planned.comments" /></li>

@@ -7,6 +7,6 @@ export default [
   route("login", "./routes/login.tsx"),
   route("auth/callback", "./routes/auth-callback.tsx"),
   route("profile", "./routes/profile.tsx"),
-  route("session/new", "./routes/session-new.tsx"),
-  route("session/:id", "./routes/session-detail.tsx"),
+  route("event/new", "./routes/event-new.tsx"),
+  route("event/:id", "./routes/event-detail.tsx"),
 ] satisfies RouteConfig;

@@ -3,6 +3,8 @@ import { FormattedMessage } from "react-intl";
 import type { Venue } from "../../types/venue";
 import { useTranslation } from "../../hooks/useTranslation";
 import { safeHostname } from "../../lib/url";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 
 export function VenuePanel({
   venue,
@@ -14,23 +16,24 @@ export function VenuePanel({
   const { t } = useTranslation();
 
   return (
-    <div className="absolute top-0 left-0 h-full w-80 bg-white shadow-lg z-10 overflow-y-auto">
+    <div className="absolute top-12 left-0 bottom-0 w-80 bg-white shadow-lg z-20 overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
         <h2 className="text-base font-semibold truncate pr-2">{venue.name}</h2>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-600 text-xl leading-none cursor-pointer"
           aria-label={t("venue.close")}
         >
           &times;
-        </button>
+        </Button>
       </div>
 
       <div className="p-4 space-y-4">
         <div className="flex items-center gap-2">
-          <span className="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-800">
+          <Badge variant="secondary" className="bg-amber-100 text-amber-800">
             <FormattedMessage id={`venue.type.${venue.type}`} />
-          </span>
+          </Badge>
           <span className="text-sm text-gray-500">{venue.city}</span>
         </div>
 
