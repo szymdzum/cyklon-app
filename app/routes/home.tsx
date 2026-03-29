@@ -2,7 +2,9 @@ import { z } from 'zod/v4';
 
 import { GameMap } from '../components/map/GameMap';
 import { serverError } from '../lib/errors.server';
+import { getUpcomingEvents, getVenues } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
+import { EventMapSchema } from '../types/event';
 import { VenueSchema } from '../types/venue';
 
 import type { Route } from './+types/home';
@@ -21,20 +23,30 @@ export async function loader({ context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
   const user = context.get(userContext);
 
-  const { data: rows, error } = await supabase.rpc('get_venues');
+  const [venueResult, eventResult] = await Promise.all([
+    getVenues(supabase),
+    getUpcomingEvents(supabase),
+  ]);
 
-  if (error) serverError('Failed to load venues');
+  if (venueResult.error) serverError('Failed to load venues');
+  if (eventResult.error) {
+    console.error('Failed to load events', eventResult.error);
+  }
 
-  const result = z.array(VenueSchema).safeParse(rows);
-
-  if (!result.success) {
-    console.error('Venue validation failed', result.error.issues);
+  const venues = z.array(VenueSchema).safeParse(venueResult.data);
+  if (!venues.success) {
+    console.error('Venue validation failed', venues.error.issues);
     serverError('Invalid venue data');
   }
 
-  return { venues: result.data, isLoggedIn: !!user };
+  const events = z
+    .array(EventMapSchema)
+    .catch([])
+    .parse(eventResult.data ?? []);
+
+  return { venues: venues.data, events, isLoggedIn: !!user, userId: user?.id ?? null };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return <GameMap venues={loaderData.venues} isLoggedIn={loaderData.isLoggedIn} />;
+  return <GameMap {...loaderData} />;
 }

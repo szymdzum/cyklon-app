@@ -9,4 +9,6 @@ export default [
   route('profile', './routes/profile.tsx'),
   route('event/new', './routes/event-new.tsx'),
   route('event/:id', './routes/event-detail.tsx'),
+  route('api/event-create', './routes/api.event-create.ts'),
+  route('api/event-delete', './routes/api.event-delete.ts'),
 ] satisfies RouteConfig;

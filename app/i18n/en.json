@@ -21,6 +21,7 @@
   "venue.website": "Website",
   "venue.allDetails": "All details",
   "venue.close": "Close",
+  "common.close": "Close",
   "venue.notFound": "Not found",
 
   "about.title": "About",
@@ -79,5 +80,8 @@
   "event.join": "Join",
   "event.leave": "Leave",
   "event.cancel": "Cancel event",
-  "event.details": "Event details"
+  "event.delete": "Delete event",
+  "event.deleteConfirm": "Are you sure you want to delete this event?",
+  "event.details": "Event details",
+  "event.clickMapHint": "Click the map or select a venue to set the location."
 }

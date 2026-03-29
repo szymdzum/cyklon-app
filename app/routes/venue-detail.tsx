@@ -8,6 +8,7 @@ import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
 import { MAP_STYLE, UUID_RE, VENUE_COLORS } from '../lib/constants';
 import { notFound, serverError } from '../lib/errors.server';
+import { getVenueById } from '../lib/queries.server';
 import { safeHostname } from '../lib/url';
 import { supabaseContext } from '../middleware/context';
 import { VenueDetailSchema } from '../types/venue';
@@ -30,9 +31,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 
   const supabase = context.get(supabaseContext);
 
-  const { data: rows, error } = await supabase.rpc('get_venue_by_id', {
-    venue_id: params.id,
-  });
+  const { data: rows, error } = await getVenueById(supabase, params.id);
 
   if (error) serverError('Failed to load venue');
 

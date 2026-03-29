@@ -5,7 +5,12 @@ import { cn } from '../lib/utils';
 
 import { buttonVariants } from './ui/button';
 
-export function MapNav({ isLoggedIn }: { isLoggedIn: boolean }) {
+interface MapNavProps {
+  isLoggedIn: boolean;
+  onNewEvent: () => void;
+}
+
+export function MapNav({ isLoggedIn, onNewEvent }: MapNavProps) {
   return (
     <nav className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-2 pointer-events-none">
       <div className="flex items-center gap-2 pointer-events-auto">
@@ -27,9 +32,9 @@ export function MapNav({ isLoggedIn }: { isLoggedIn: boolean }) {
       </div>
 
       <div className="flex items-center gap-2 pointer-events-auto">
-        <Link to="/event/new" className={cn(buttonVariants({ size: 'sm' }), 'shadow-sm')}>
+        <button onClick={onNewEvent} className={cn(buttonVariants({ size: 'sm' }), 'shadow-sm')}>
           + <FormattedMessage id="nav.newEvent" />
-        </Link>
+        </button>
         {isLoggedIn ? (
           <Link
             to="/profile"

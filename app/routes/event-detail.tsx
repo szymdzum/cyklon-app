@@ -1,13 +1,17 @@
+import { useEffect } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Map, Marker } from 'react-map-gl/maplibre';
+import { useFetcher, useNavigate } from 'react-router';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { z } from 'zod/v4';
 
 import { MapPin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { MAP_STYLE, UUID_RE } from '../lib/constants';
 import { notFound, serverError } from '../lib/errors.server';
+import { getEventById } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { EventSchema } from '../types/event';
 
@@ -24,9 +28,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const supabase = context.get(supabaseContext);
   const user = context.get(userContext);
 
-  const { data: rows, error } = await supabase.rpc('get_event_by_id', {
-    event_id: params.id,
-  });
+  const { data: rows, error } = await getEventById(supabase, params.id);
 
   if (error) serverError('Failed to load event');
 
@@ -44,7 +46,17 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 }
 
 export default function EventDetailPage({ loaderData }: Route.ComponentProps) {
-  const { event } = loaderData;
+  const { event, userId } = loaderData;
+  const isHost = userId === event.host_id;
+  const fetcher = useFetcher();
+  const navigate = useNavigate();
+
+  const deleted =
+    fetcher.data && typeof fetcher.data === 'object' && 'ok' in fetcher.data && fetcher.data.ok;
+
+  useEffect(() => {
+    if (deleted) navigate('/');
+  }, [deleted, navigate]);
 
   const locationLabel = event.venue_name ?? event.custom_location ?? '';
 
@@ -121,6 +133,24 @@ export default function EventDetailPage({ loaderData }: Route.ComponentProps) {
           <p className="text-xs text-gray-400">
             <FormattedMessage id="event.hostedBy" values={{ host: event.host_username }} />
           </p>
+
+          {isHost && (
+            <fetcher.Form
+              method="post"
+              action="/api/event-delete"
+              className="pt-2 border-t border-gray-100"
+            >
+              <input type="hidden" name="eventId" value={event.id} />
+              <Button
+                type="submit"
+                variant="destructive"
+                size="sm"
+                disabled={fetcher.state !== 'idle'}
+              >
+                <FormattedMessage id="event.delete" />
+              </Button>
+            </fetcher.Form>
+          )}
         </div>
       </div>
     </PageShell>

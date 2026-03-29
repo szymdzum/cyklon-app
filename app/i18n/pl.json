@@ -21,6 +21,7 @@
   "venue.website": "Strona www",
   "venue.allDetails": "Wszystkie szczegóły",
   "venue.close": "Zamknij",
+  "common.close": "Zamknij",
   "venue.notFound": "Nie znaleziono",
 
   "about.title": "O projekcie",
@@ -79,5 +80,8 @@
   "event.join": "Dołącz",
   "event.leave": "Opuść",
   "event.cancel": "Anuluj wydarzenie",
-  "event.details": "Szczegóły wydarzenia"
+  "event.delete": "Usuń wydarzenie",
+  "event.deleteConfirm": "Czy na pewno chcesz usunąć to wydarzenie?",
+  "event.details": "Szczegóły wydarzenia",
+  "event.clickMapHint": "Kliknij na mapę lub wybierz lokal, żeby ustawić lokalizację."
 }

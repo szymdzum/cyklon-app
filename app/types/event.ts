@@ -37,3 +37,20 @@ export const EventSchema = z.object({
   confirmed_count: z.number(),
   created_at: z.string(),
 });
+
+export type Event = z.infer<typeof EventSchema>;
+
+export const EventMapSchema = EventSchema.pick({
+  id: true,
+  title: true,
+  host_id: true,
+  lng: true,
+  lat: true,
+  date: true,
+  start_time: true,
+  status: true,
+  confirmed_count: true,
+  max_players: true,
+});
+
+export type EventMapItem = z.infer<typeof EventMapSchema>;
