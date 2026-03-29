@@ -8,6 +8,14 @@ import {
 } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
+import { useGeolocation } from '../../hooks/useGeolocation';
+import {
+  useLocationState,
+  FLY_ZOOM,
+  FLY_DURATION,
+  POLAND_CENTER,
+  INITIAL_ZOOM,
+} from '../../hooks/useLocationState';
 import { useMapPanel } from '../../hooks/useMapPanel';
 import { useTranslation } from '../../hooks/useTranslation';
 import { MAP_STYLE, VENUE_COLORS, EVENT_PIN_COLOR } from '../../lib/constants';
@@ -15,23 +23,19 @@ import { MapNav } from '../MapNav';
 
 import { EventForm } from './EventForm';
 import { EventPanelContent } from './EventPanelContent';
-import { LoginPromptPanel } from './LoginPromptPanel';
+import { LoginPanelContent } from './LoginPanelContent';
 import { MapPin } from './MapPin';
+import { ProfilePanelContent } from './ProfilePanelContent';
 import { SidePanel } from './SidePanel';
 import { VenuePanelContent } from './VenuePanelContent';
 
-import type { EventMapItem } from '../../types/event';
+import type { Event } from '../../types/event';
 import type { LatLng } from '../../types/geo';
 import type { Venue } from '../../types/venue';
 
-const POLAND_CENTER = { longitude: 19.1, latitude: 51.9 };
-const INITIAL_ZOOM = 6;
-const FLY_ZOOM = 13;
-const FLY_DURATION = 800;
-
 interface GameMapProps {
   venues: Venue[];
-  events: EventMapItem[];
+  events: Event[];
   isLoggedIn: boolean;
   userId: string | null;
 }
@@ -39,6 +43,15 @@ interface GameMapProps {
 export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMapProps>) {
   const { t } = useTranslation();
   const mapRef = useRef<MapRef>(null);
+
+  const flyTo = useCallback((coords: LatLng, zoom?: number) => {
+    mapRef.current?.flyTo({
+      center: [coords.lng, coords.lat],
+      zoom: zoom ?? FLY_ZOOM,
+      duration: FLY_DURATION,
+    });
+  }, []);
+
   const {
     panel,
     panelKey,
@@ -49,17 +62,14 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
     openVenue,
     openEvent,
     openNewEvent,
-    onEventCreated,
+    openLogin,
+    openProfile,
+    onMutated,
     setCoords,
-  } = useMapPanel();
+  } = useMapPanel(events);
 
-  const flyTo = useCallback((coords: LatLng) => {
-    mapRef.current?.flyTo({
-      center: [coords.lng, coords.lat],
-      zoom: FLY_ZOOM,
-      duration: FLY_DURATION,
-    });
-  }, []);
+  const { savedCity, handleCitySelect, handleCityClear } = useLocationState(flyTo);
+  const { handleMapLoad } = useGeolocation(mapRef);
 
   const handleMapClick = useCallback(
     (e: MapLayerMouseEvent) => {
@@ -132,6 +142,10 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
         return panel.event.title;
       case 'new-event':
         return t('event.newTitle');
+      case 'login':
+        return t('auth.loginTitle');
+      case 'profile':
+        return t('profile.title');
       default:
         return '';
     }
@@ -139,7 +153,15 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
 
   return (
     <div className="relative w-full h-screen">
-      <MapNav isLoggedIn={isLoggedIn} onNewEvent={openNewEvent} />
+      <MapNav
+        isLoggedIn={isLoggedIn}
+        savedCity={savedCity}
+        onNewEvent={openNewEvent}
+        onLogin={openLogin}
+        onProfile={openProfile}
+        onCitySelect={handleCitySelect}
+        onCityClear={handleCityClear}
+      />
 
       <SidePanel key={panelKey} isOpen={isOpen} onClose={close} title={panelTitle}>
         {panel.mode === 'venue' && <VenuePanelContent venue={panel.venue} />}
@@ -147,7 +169,8 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
           <EventPanelContent
             event={panel.event}
             isHost={userId === panel.event.host_id}
-            onDeleted={onEventCreated}
+            isLoggedIn={isLoggedIn}
+            onMutated={onMutated}
           />
         )}
         {panel.mode === 'new-event' &&
@@ -156,25 +179,29 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
               venues={venues}
               coordinates={eventCoords}
               onVenueSelect={handleVenueFormSelect}
-              onCreated={onEventCreated}
+              onCreated={onMutated}
             />
           ) : (
-            <LoginPromptPanel />
+            <LoginPanelContent redirectTo="/?panel=new-event" />
           ))}
+        {panel.mode === 'login' && <LoginPanelContent />}
+        {panel.mode === 'profile' && <ProfilePanelContent />}
       </SidePanel>
 
       <Map
         ref={mapRef}
         initialViewState={{
-          ...POLAND_CENTER,
+          longitude: POLAND_CENTER.lng,
+          latitude: POLAND_CENTER.lat,
           zoom: INITIAL_ZOOM,
         }}
         style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }}
         mapStyle={MAP_STYLE}
         cursor={isCreating ? 'crosshair' : undefined}
+        onLoad={handleMapLoad}
         onClick={handleMapClick}
       >
-        <NavigationControl position="top-right" />
+        <NavigationControl position="bottom-right" />
         {venueMarkers}
         {eventMarkers}
         {isCreating && eventCoords && (

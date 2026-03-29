@@ -24,8 +24,6 @@ function makeContext(sessionUser: unknown, getUserResult: unknown) {
   return {
     get(key: unknown) {
       if (!contextMap.has(key)) {
-        // First call returns supabase, second returns user
-        // We rely on import order: supabaseContext, userContext
         return undefined;
       }
       return contextMap.get(key);
@@ -55,7 +53,6 @@ function createLoaderArgs(sessionUser: unknown, getUserResult: unknown, url = '/
 describe('login loader', () => {
   test('redirects to / when user is fully authenticated', async () => {
     const verifiedUser = { id: 'user-1', email: 'test@example.com' };
-
     const args = createLoaderArgs(verifiedUser, verifiedUser);
 
     try {
@@ -68,26 +65,30 @@ describe('login loader', () => {
     }
   });
 
-  test('shows login page when session is stale (getUser returns null)', async () => {
+  test('redirects to map panel when session is stale', async () => {
     const staleUser = { id: 'user-1', email: 'test@example.com' };
-
     const args = createLoaderArgs(staleUser, null);
-    const result = await loader(args);
 
-    expect(result).toEqual({ redirectTo: '/' });
+    try {
+      await loader(args);
+      expect.unreachable('loader should have thrown a redirect');
+    } catch (thrown) {
+      const response = thrown as Response;
+      expect(response.status).toBe(302);
+      expect(response.headers.get('Location')).toBe('/?panel=login');
+    }
   });
 
-  test('shows login page when no session exists', async () => {
+  test('redirects to map panel when no session exists', async () => {
     const args = createLoaderArgs(null, null);
-    const result = await loader(args);
 
-    expect(result).toEqual({ redirectTo: '/' });
-  });
-
-  test('preserves redirectTo param', async () => {
-    const args = createLoaderArgs(null, null, '/login?redirectTo=/profile');
-    const result = await loader(args);
-
-    expect(result).toEqual({ redirectTo: '/profile' });
+    try {
+      await loader(args);
+      expect.unreachable('loader should have thrown a redirect');
+    } catch (thrown) {
+      const response = thrown as Response;
+      expect(response.status).toBe(302);
+      expect(response.headers.get('Location')).toBe('/?panel=login');
+    }
   });
 });

@@ -5,8 +5,12 @@
 
   "nav.backToMap": "Mapa",
   "nav.newEvent": "Nowe wydarzenie",
+
   "nav.login": "Zaloguj się",
   "nav.profile": "Profil",
+
+  "citySearch.placeholder": "Szukaj miasta...",
+  "citySearch.noResults": "Brak wyników",
 
   "venue.type.cafe": "Kawiarnia",
   "venue.type.store": "Sklep",
@@ -79,6 +83,9 @@
   "event.hostedBy": "Organizator: {host}",
   "event.join": "Dołącz",
   "event.leave": "Opuść",
+  "event.full": "Brak miejsc",
+  "event.youAreHost": "Jesteś organizatorem",
+  "event.loginToJoin": "Zaloguj się, żeby dołączyć",
   "event.cancel": "Anuluj wydarzenie",
   "event.delete": "Usuń wydarzenie",
   "event.deleteConfirm": "Czy na pewno chcesz usunąć to wydarzenie?",

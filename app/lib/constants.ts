@@ -6,6 +6,10 @@ export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 export const EVENT_PIN_COLOR = '#ef4444';
 
+export const DEFAULT_NEARBY_RADIUS_M = 50000;
+
+export const POLAND_BBOX = '14.07,49.00,24.15,54.84';
+
 export const VENUE_COLORS: Record<VenueType, string> = {
   cafe: '#d97706',
   store: '#2563eb',

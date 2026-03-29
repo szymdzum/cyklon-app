@@ -1,17 +1,19 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useRevalidator, useSearchParams } from 'react-router';
 
-import type { EventMapItem } from '../types/event';
+import type { Event } from '../types/event';
 import type { LatLng } from '../types/geo';
 import type { Venue } from '../types/venue';
 
 export type PanelState =
   | { mode: 'closed' }
   | { mode: 'venue'; venue: Venue }
-  | { mode: 'event'; event: EventMapItem }
-  | { mode: 'new-event' };
+  | { mode: 'event'; event: Event }
+  | { mode: 'new-event' }
+  | { mode: 'login' }
+  | { mode: 'profile' };
 
-export function useMapPanel() {
+export function useMapPanel(events: Event[]) {
   const [panel, setPanel] = useState<PanelState>({ mode: 'closed' });
   const [panelKey, setPanelKey] = useState(0);
   const [eventCoords, setEventCoords] = useState<LatLng | null>(null);
@@ -23,12 +25,36 @@ export function useMapPanel() {
   const isOpen = panel.mode !== 'closed';
 
   useEffect(() => {
-    if (!didOpenFromUrl.current && searchParams.get('panel') === 'new-event') {
+    if (didOpenFromUrl.current) return;
+
+    const panelParam = searchParams.get('panel');
+    const eventParam = searchParams.get('event');
+
+    if (panelParam === 'new-event' || panelParam === 'login' || panelParam === 'profile') {
       didOpenFromUrl.current = true;
-      setPanel({ mode: 'new-event' });
-      setSearchParams({}, { replace: true });
+      setPanel({ mode: panelParam });
+      setSearchParams(
+        (prev) => {
+          prev.delete('panel');
+          return prev;
+        },
+        { replace: true },
+      );
+    } else if (eventParam) {
+      const found = events.find((e) => e.id === eventParam);
+      if (found) {
+        didOpenFromUrl.current = true;
+        setPanel({ mode: 'event', event: found });
+        setSearchParams(
+          (prev) => {
+            prev.delete('event');
+            return prev;
+          },
+          { replace: true },
+        );
+      }
     }
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, events]);
 
   const close = useCallback(() => {
     setPanel({ mode: 'closed' });
@@ -40,7 +66,7 @@ export function useMapPanel() {
     setPanel({ mode: 'venue', venue });
   }, []);
 
-  const openEvent = useCallback((event: EventMapItem) => {
+  const openEvent = useCallback((event: Event) => {
     setPanel({ mode: 'event', event });
   }, []);
 
@@ -48,7 +74,15 @@ export function useMapPanel() {
     setPanel({ mode: 'new-event' });
   }, []);
 
-  const onEventCreated = useCallback(() => {
+  const openLogin = useCallback(() => {
+    setPanel({ mode: 'login' });
+  }, []);
+
+  const openProfile = useCallback(() => {
+    setPanel({ mode: 'profile' });
+  }, []);
+
+  const onMutated = useCallback(() => {
     close();
     revalidator.revalidate();
   }, [close, revalidator]);
@@ -67,7 +101,9 @@ export function useMapPanel() {
     openVenue,
     openEvent,
     openNewEvent,
-    onEventCreated,
+    openLogin,
+    openProfile,
+    onMutated,
     setCoords,
   };
 }

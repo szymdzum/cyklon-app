@@ -11,4 +11,7 @@ export default [
   route('event/:id', './routes/event-detail.tsx'),
   route('api/event-create', './routes/api.event-create.ts'),
   route('api/event-delete', './routes/api.event-delete.ts'),
+  route('api/event-join', './routes/api.event-join.ts'),
+  route('api/geocode', './routes/api.geocode.ts'),
+  route('api/profile', './routes/api.profile.ts'),
 ] satisfies RouteConfig;

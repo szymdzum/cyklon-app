@@ -84,5 +84,11 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data({ ok: false, error: error.message } satisfies ActionError, { status: 500 });
   }
 
+  await supabase.from('event_attendees').insert({
+    event_id: event.id,
+    user_id: user.id,
+    status: 'confirmed',
+  });
+
   return data({ ok: true, eventId: event.id });
 }

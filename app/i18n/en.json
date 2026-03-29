@@ -5,8 +5,12 @@
 
   "nav.backToMap": "Map",
   "nav.newEvent": "New event",
+
   "nav.login": "Log in",
   "nav.profile": "Profile",
+
+  "citySearch.placeholder": "Search city...",
+  "citySearch.noResults": "No results",
 
   "venue.type.cafe": "Cafe",
   "venue.type.store": "Store",
@@ -79,6 +83,9 @@
   "event.hostedBy": "Hosted by {host}",
   "event.join": "Join",
   "event.leave": "Leave",
+  "event.full": "Full",
+  "event.youAreHost": "You are hosting",
+  "event.loginToJoin": "Log in to join",
   "event.cancel": "Cancel event",
   "event.delete": "Delete event",
   "event.deleteConfirm": "Are you sure you want to delete this event?",

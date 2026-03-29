@@ -7,7 +7,11 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 
-export function LoginPromptPanel() {
+interface LoginPanelContentProps {
+  redirectTo?: string;
+}
+
+export function LoginPanelContent({ redirectTo = '/' }: LoginPanelContentProps) {
   const { t } = useTranslation();
   const fetcher = useFetcher();
   const [email, setEmail] = useState('');
@@ -32,7 +36,7 @@ export function LoginPromptPanel() {
       </p>
 
       <fetcher.Form method="post" action="/login" className="space-y-3">
-        <input type="hidden" name="redirectTo" value="/?panel=new-event" />
+        <input type="hidden" name="redirectTo" value={redirectTo} />
 
         <div>
           <Label htmlFor="panel-email" className="mb-1">
