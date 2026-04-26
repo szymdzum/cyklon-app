@@ -1,14 +1,17 @@
 import { data } from 'react-router';
-import { z } from 'zod/v4';
 
+import { actionError, actionSuccess, parseForm, requireApiUser } from '../lib/api-action.server';
 import { supabaseContext, userContext } from '../middleware/context';
-import { ProfileSchema } from '../types/profile';
+import { setUser } from '../middleware/supabase';
+import { ProfileFormSchema, ProfileSchema } from '../types/profile';
 
 import type { Route } from './+types/api.profile';
 
+export const middleware: Route.MiddlewareFunction[] = [setUser];
+
 export async function loader({ context }: Route.LoaderArgs) {
   const user = context.get(userContext);
-  if (!user) return data({ profile: null });
+  if (!user) return data({ profile: null, isAuthenticated: false });
 
   const supabase = context.get(supabaseContext);
   const { data: row } = await supabase.from('profiles').select('*').eq('id', user.id).single();
@@ -16,33 +19,14 @@ export async function loader({ context }: Route.LoaderArgs) {
   const result = row ? ProfileSchema.safeParse(row) : null;
   const profile = result?.success ? result.data : null;
 
-  return data({ profile });
+  return data({ profile, isAuthenticated: true });
 }
 
-const ProfileFormSchema = z.object({
-  username: z.string().min(1).max(50),
-  city: z.string().min(1).max(100),
-  bgg_username: z
-    .string()
-    .transform((v) => (v === '' ? null : v))
-    .pipe(z.nullable(z.string().max(50))),
-});
-
 export async function action({ request, context }: Route.ActionArgs) {
-  const user = context.get(userContext);
-  if (!user) return data({ error: 'Unauthorized' }, { status: 401 });
+  const user = requireApiUser(context.get(userContext));
+  const v = await parseForm(request, ProfileFormSchema);
 
   const supabase = context.get(supabaseContext);
-  const formData = await request.formData();
-  const raw = Object.fromEntries(formData);
-  const result = ProfileFormSchema.safeParse(raw);
-
-  if (!result.success) {
-    return data({ error: z.prettifyError(result.error) }, { status: 400 });
-  }
-
-  const v = result.data;
-
   const { error } = await supabase.from('profiles').upsert({
     id: user.id,
     username: v.username,
@@ -51,8 +35,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   });
 
   if (error) {
-    return data({ error: error.message }, { status: 500 });
+    return actionError(error.message, { status: 500 });
   }
 
-  return data({ saved: true });
+  return actionSuccess();
 }

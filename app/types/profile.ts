@@ -5,7 +5,14 @@ export const ProfileSchema = z.object({
   username: z.string(),
   city: z.string(),
   bgg_username: z.nullable(z.string()),
-  contact_method: z.nullable(z.string()),
-  contact_label: z.nullable(z.string()),
   created_at: z.string(),
+});
+
+export const ProfileFormSchema = z.object({
+  username: z.string().min(1).max(50),
+  city: z.string().min(1).max(100),
+  bgg_username: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.nullable(z.string().max(50))),
 });

@@ -1,94 +1,45 @@
-import { data } from 'react-router';
-import { z } from 'zod/v4';
-
+import {
+  actionError,
+  actionSuccess,
+  parseForm,
+  requireApiUser,
+  requireProfile,
+} from '../lib/api-action.server';
+import { createEvent } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
-import { EVENT_TYPES, EXPERIENCE_LEVELS } from '../types/event';
+import { setUser } from '../middleware/supabase';
+import { EventCreateFormSchema } from '../types/event';
 
-import type { ActionError } from '../types/action';
 import type { Route } from './+types/api.event-create';
 
-const EventFormSchema = z.object({
-  title: z.string().min(1).max(200),
-  type: z.enum(EVENT_TYPES),
-  venue_id: z
-    .optional(z.string())
-    .transform((v) => (v === '' || v === undefined ? null : v))
-    .pipe(z.nullable(z.uuid())),
-  custom_location: z
-    .optional(z.string())
-    .transform((v) => (v === '' || v === undefined ? null : v))
-    .pipe(z.nullable(z.string().max(200))),
-  lng: z.coerce.number().min(-180).max(180).finite(),
-  lat: z.coerce.number().min(-90).max(90).finite(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  start_time: z.string().regex(/^\d{2}:\d{2}$/),
-  min_players: z.coerce.number().int().min(2).max(20),
-  max_players: z.coerce.number().int().min(2).max(20),
-  experience: z.enum(EXPERIENCE_LEVELS),
-  description: z
-    .optional(z.string())
-    .transform((v) => (v === '' || v === undefined ? null : v))
-    .pipe(z.nullable(z.string().max(2000))),
-});
+export const middleware: Route.MiddlewareFunction[] = [setUser];
 
 export async function action({ request, context }: Route.ActionArgs) {
-  const user = context.get(userContext);
-  if (!user) {
-    return data({ ok: false, error: 'Unauthorized' } satisfies ActionError, { status: 401 });
-  }
-
+  const user = requireApiUser(context.get(userContext));
   const supabase = context.get(supabaseContext);
 
-  const { data: profile } = await supabase.from('profiles').select('id').eq('id', user.id).single();
+  await requireProfile(supabase, user.id);
 
-  if (!profile) {
-    return data(
-      { ok: false, error: 'Profile required', redirect: '/profile' } satisfies ActionError,
-      { status: 403 },
-    );
-  }
+  const v = await parseForm(request, EventCreateFormSchema);
 
-  const formData = await request.formData();
-  const raw = Object.fromEntries(formData);
-  const result = EventFormSchema.safeParse(raw);
-
-  if (!result.success) {
-    return data({ ok: false, error: z.prettifyError(result.error) } satisfies ActionError, {
-      status: 400,
-    });
-  }
-
-  const v = result.data;
-
-  const { data: event, error } = await supabase
-    .from('events')
-    .insert({
-      type: v.type,
-      title: v.title,
-      host_id: user.id,
-      venue_id: v.venue_id,
-      custom_location: v.custom_location,
-      location: `SRID=4326;POINT(${v.lng} ${v.lat})`,
-      date: v.date,
-      start_time: v.start_time,
-      min_players: v.min_players,
-      max_players: v.max_players,
-      experience: v.experience,
-      description: v.description,
-      games: [],
-    })
-    .select('id')
-    .single();
-
-  if (error) {
-    return data({ ok: false, error: error.message } satisfies ActionError, { status: 500 });
-  }
-
-  await supabase.from('event_attendees').insert({
-    event_id: event.id,
-    user_id: user.id,
-    status: 'confirmed',
+  const { data: eventId, error } = await createEvent(supabase, {
+    p_type: v.type,
+    p_title: v.title,
+    p_lng: v.lng,
+    p_lat: v.lat,
+    p_date: v.date,
+    p_start_time: v.start_time,
+    p_min_players: v.min_players,
+    p_max_players: v.max_players,
+    p_experience: v.experience,
+    p_venue_id: v.venue_id ?? undefined,
+    p_custom_location: v.custom_location ?? undefined,
+    p_description: v.description ?? undefined,
   });
 
-  return data({ ok: true, eventId: event.id });
+  if (error || !eventId) {
+    return actionError(error?.message ?? 'Failed to create event', { status: 500 });
+  }
+
+  return actionSuccess({ eventId });
 }

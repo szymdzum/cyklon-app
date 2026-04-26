@@ -13,7 +13,10 @@ bun run start        # Start production server
 supabase start       # Start local Supabase (requires Docker/OrbStack)
 supabase db reset    # Re-run all migrations + seed data
 supabase status      # Show local URLs and keys
+bun run db:types     # Regenerate app/types/database.ts (run after migrations)
 ```
+
+**After any migration that changes columns or RPC signatures, run `bun run db:types` and commit `app/types/database.ts`.** The Supabase client (`createServerClient<Database>`) is typed against this file; without regenerating, new shapes are invisible to the type checker.
 
 ## Architecture
 

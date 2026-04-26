@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Link, useFetcher } from 'react-router';
 
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { FormFeedback } from '../ui/form-feedback';
 
-import type { ActionResult } from '../../types/action';
+import type { action as eventDeleteAction } from '../../routes/api.event-delete';
+import type { action as eventJoinAction } from '../../routes/api.event-join';
 import type { Event } from '../../types/event';
 
 interface EventPanelContentProps {
@@ -21,43 +23,41 @@ export function EventPanelContent({
   isLoggedIn,
   onMutated,
 }: EventPanelContentProps) {
-  const deleteFetcher = useFetcher();
-  const joinFetcher = useFetcher();
-  const [hasJoined, setHasJoined] = useState(false);
+  const deleteFetcher = useFetcher<typeof eventDeleteAction>();
+  const joinFetcher = useFetcher<typeof eventJoinAction>();
 
-  const deleteResult = deleteFetcher.data as ActionResult | undefined;
-  const joinResult = joinFetcher.data as ActionResult | undefined;
+  const deleteResult = deleteFetcher.data;
+  const joinResult = joinFetcher.data;
 
   useEffect(() => {
     if (deleteResult?.ok) onMutated();
   }, [deleteResult, onMutated]);
 
   useEffect(() => {
-    if (joinResult?.ok) {
-      const intent = joinFetcher.formData?.get('intent');
-      setHasJoined(intent === 'join');
-      onMutated();
-    }
-  }, [joinResult, joinFetcher.formData, onMutated]);
+    if (joinResult?.ok) onMutated();
+  }, [joinResult, onMutated]);
 
   const isFull = event.confirmed_count >= event.max_players;
   const locationLabel = event.venue_name ?? event.custom_location ?? '';
-  const intent = hasJoined ? 'leave' : 'join';
+  const intent = event.is_attending ? 'leave' : 'join';
+  const mutationError =
+    (joinResult && !joinResult.ok ? joinResult.error : null) ??
+    (deleteResult && !deleteResult.ok ? deleteResult.error : null);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
-        <Badge variant="secondary" className="bg-green-100 text-green-800">
+        <Badge variant="secondary" className="bg-accent-soft text-accent-ink">
           <FormattedMessage id={`event.type.${event.type}`} />
         </Badge>
-        <Badge variant="secondary" className="bg-gray-100 text-gray-700">
+        <Badge variant="secondary" className="bg-paper-3 text-ink-2">
           <FormattedMessage id={`event.experience.${event.experience ?? 'any'}`} />
         </Badge>
       </div>
 
       <dl className="space-y-2 text-sm">
         <div className="flex gap-2">
-          <dt className="text-gray-400 w-20 shrink-0">
+          <dt className="text-ink-3 w-20 shrink-0">
             <FormattedMessage id="event.date" />
           </dt>
           <dd>
@@ -67,12 +67,12 @@ export function EventPanelContent({
 
         {locationLabel && (
           <div className="flex gap-2">
-            <dt className="text-gray-400 w-20 shrink-0">
+            <dt className="text-ink-3 w-20 shrink-0">
               <FormattedMessage id="event.location" />
             </dt>
             <dd>
               {event.venue_id ? (
-                <Link to={`/venue/${event.venue_id}`} className="text-blue-600 hover:underline">
+                <Link to={`/venue/${event.venue_id}`} className="text-accent-ink hover:underline">
                   {locationLabel}
                 </Link>
               ) : (
@@ -83,7 +83,7 @@ export function EventPanelContent({
         )}
 
         <div className="flex gap-2">
-          <dt className="text-gray-400 w-20 shrink-0">
+          <dt className="text-ink-3 w-20 shrink-0">
             <FormattedMessage id="event.maxPlayers" />
           </dt>
           <dd>
@@ -96,25 +96,25 @@ export function EventPanelContent({
       </dl>
 
       {event.description && (
-        <p className="text-sm text-gray-600 border-t border-gray-100 pt-3">{event.description}</p>
+        <p className="text-sm text-ink-2 border-t border-ink/10 pt-3">{event.description}</p>
       )}
 
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-ink-3">
         <FormattedMessage id="event.hostedBy" values={{ host: event.host_username }} />
       </p>
 
-      <div className="pt-2 border-t border-gray-100 space-y-2">
+      <div className="pt-2 border-t border-ink/10 space-y-2">
         {!isLoggedIn && (
           <Link
             to={`/login?redirectTo=/?event=${event.id}`}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-accent-ink hover:underline"
           >
             <FormattedMessage id="event.loginToJoin" />
           </Link>
         )}
 
         {isLoggedIn && isHost && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-3">
             <FormattedMessage id="event.youAreHost" />
           </p>
         )}
@@ -123,7 +123,7 @@ export function EventPanelContent({
           <joinFetcher.Form method="post" action="/api/event-join">
             <input type="hidden" name="eventId" value={event.id} />
             <input type="hidden" name="intent" value={intent} />
-            {hasJoined ? (
+            {event.is_attending ? (
               <Button
                 type="submit"
                 variant="outline"
@@ -160,6 +160,8 @@ export function EventPanelContent({
             </Button>
           </deleteFetcher.Form>
         )}
+
+        <FormFeedback error={mutationError} />
       </div>
     </div>
   );

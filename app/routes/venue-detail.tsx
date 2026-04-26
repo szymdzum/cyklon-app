@@ -3,10 +3,10 @@ import { Map, Marker } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { z } from 'zod/v4';
 
-import { MapPin } from '../components/map/MapPin';
+import { VenuePin } from '../components/map/MapPin';
 import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
-import { MAP_STYLE, UUID_RE, VENUE_COLORS } from '../lib/constants';
+import { MAP_STYLE, UUID_RE } from '../lib/constants';
 import { notFound, serverError } from '../lib/errors.server';
 import { getVenueById } from '../lib/queries.server';
 import { safeHostname } from '../lib/url';
@@ -51,7 +51,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 export default function VenueDetailPage({ loaderData: venue }: Route.ComponentProps) {
   return (
     <PageShell title={venue.name}>
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-paper-2 rounded-lg shadow-sm border border-ink/10 overflow-hidden">
         <div className="h-48 w-full">
           <Map
             initialViewState={{
@@ -63,32 +63,32 @@ export default function VenueDetailPage({ loaderData: venue }: Route.ComponentPr
             mapStyle={MAP_STYLE}
             interactive={false}
           >
-            <Marker longitude={venue.lng} latitude={venue.lat} anchor="bottom">
-              <MapPin color={VENUE_COLORS[venue.type]} />
+            <Marker longitude={venue.lng} latitude={venue.lat} anchor="center">
+              <VenuePin type={venue.type} />
             </Marker>
           </Map>
         </div>
 
         <div className="p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+            <Badge variant="secondary" className="bg-accent-soft text-accent-ink">
               <FormattedMessage id={`venue.type.${venue.type}`} />
             </Badge>
-            <span className="text-sm text-gray-500">{venue.city}</span>
+            <span className="text-sm text-ink-3">{venue.city}</span>
           </div>
 
-          <p className="text-sm text-gray-700">{venue.address}</p>
+          <p className="text-sm text-ink-2">{venue.address}</p>
 
-          {venue.description && <p className="text-sm text-gray-600">{venue.description}</p>}
+          {venue.description && <p className="text-sm text-ink-2">{venue.description}</p>}
 
           <dl className="grid grid-cols-2 gap-3 text-sm pt-2">
             {venue.phone && (
               <div>
-                <dt className="text-gray-400 text-xs">
+                <dt className="text-ink-3 text-xs">
                   <FormattedMessage id="venue.phone" />
                 </dt>
                 <dd>
-                  <a href={`tel:${venue.phone}`} className="text-blue-600 hover:underline">
+                  <a href={`tel:${venue.phone}`} className="text-accent-ink hover:underline">
                     {venue.phone}
                   </a>
                 </dd>
@@ -96,7 +96,7 @@ export default function VenueDetailPage({ loaderData: venue }: Route.ComponentPr
             )}
             {venue.opening_hours && (
               <div>
-                <dt className="text-gray-400 text-xs">
+                <dt className="text-ink-3 text-xs">
                   <FormattedMessage id="venue.openingHours" />
                 </dt>
                 <dd>{venue.opening_hours}</dd>
@@ -104,7 +104,7 @@ export default function VenueDetailPage({ loaderData: venue }: Route.ComponentPr
             )}
             {venue.game_library_size != null && venue.game_library_size > 0 && (
               <div>
-                <dt className="text-gray-400 text-xs">
+                <dt className="text-ink-3 text-xs">
                   <FormattedMessage id="venue.gameLibrary" />
                 </dt>
                 <dd>
@@ -117,7 +117,7 @@ export default function VenueDetailPage({ loaderData: venue }: Route.ComponentPr
             )}
             {venue.website && (
               <div>
-                <dt className="text-gray-400 text-xs">
+                <dt className="text-ink-3 text-xs">
                   <FormattedMessage id="venue.website" />
                 </dt>
                 <dd>
@@ -125,7 +125,7 @@ export default function VenueDetailPage({ loaderData: venue }: Route.ComponentPr
                     href={venue.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
+                    className="text-accent-ink hover:underline"
                   >
                     {safeHostname(venue.website)}
                   </a>

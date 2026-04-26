@@ -1,16 +1,9 @@
 import { createContext } from 'react-router';
 
+import type { Database } from '../types/database';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
-export const supabaseContext = createContext<SupabaseClient>();
-export const userContext = createContext<User | null>();
+export type TypedSupabaseClient = SupabaseClient<Database>;
 
-export function requireUserFromContext(
-  context: Readonly<{ get: (ctx: ReturnType<typeof createContext<User | null>>) => User | null }>,
-): User {
-  const user = context.get(userContext);
-  if (!user) {
-    throw new Error('User not found in context. Is requireUser middleware applied?');
-  }
-  return user;
-}
+export const supabaseContext = createContext<TypedSupabaseClient>();
+export const userContext = createContext<User | null>();

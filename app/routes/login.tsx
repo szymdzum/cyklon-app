@@ -1,9 +1,13 @@
-import { redirect, data } from 'react-router';
+import { redirect } from 'react-router';
 
+import { actionError, actionSuccess } from '../lib/api-action.server';
 import { env } from '../lib/env.server';
 import { supabaseContext, userContext } from '../middleware/context';
+import { setUser } from '../middleware/supabase';
 
 import type { Route } from './+types/login';
+
+export const middleware: Route.MiddlewareFunction[] = [setUser];
 
 export async function loader({ context }: Route.LoaderArgs) {
   const sessionUser = context.get(userContext);
@@ -32,10 +36,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   });
 
   if (error) {
-    return data({ error: error.message, email });
+    return actionError(error.message, { status: 400 });
   }
 
-  return data({ sent: true, email });
+  return actionSuccess({ email });
 }
 
 export default function Login() {

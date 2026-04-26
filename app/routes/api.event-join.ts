@@ -1,25 +1,33 @@
-import { data } from 'react-router';
-
+import {
+  actionError,
+  actionSuccess,
+  parseForm,
+  requireApiUser,
+  requireProfile,
+} from '../lib/api-action.server';
+import { joinEvent } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
+import { setUser } from '../middleware/supabase';
+import { EventJoinFormSchema } from '../types/event';
 
-import type { ActionError } from '../types/action';
 import type { Route } from './+types/api.event-join';
 
+export const middleware: Route.MiddlewareFunction[] = [setUser];
+
+const JOIN_FAILURE_MESSAGES: Record<string, { error: string; status: number }> = {
+  unauthorized: { error: 'Unauthorized', status: 401 },
+  not_found: { error: 'Event not found', status: 404 },
+  not_open: { error: 'Event is not open', status: 400 },
+  is_host: { error: 'Host cannot join own event', status: 400 },
+  full: { error: 'Event is full', status: 400 },
+};
+
 export async function action({ request, context }: Route.ActionArgs) {
-  const user = context.get(userContext);
-  if (!user) {
-    return data({ ok: false, error: 'Unauthorized' } satisfies ActionError, { status: 401 });
-  }
-
-  const formData = await request.formData();
-  const eventId = String(formData.get('eventId') ?? '');
-  const intent = String(formData.get('intent') ?? '');
-
-  if (!eventId || !['join', 'leave'].includes(intent)) {
-    return data({ ok: false, error: 'Invalid request' } satisfies ActionError, { status: 400 });
-  }
-
+  const user = requireApiUser(context.get(userContext));
   const supabase = context.get(supabaseContext);
+  await requireProfile(supabase, user.id);
+
+  const { eventId, intent } = await parseForm(request, EventJoinFormSchema);
 
   if (intent === 'leave') {
     const { error } = await supabase
@@ -29,52 +37,24 @@ export async function action({ request, context }: Route.ActionArgs) {
       .eq('user_id', user.id);
 
     if (error) {
-      return data({ ok: false, error: error.message } satisfies ActionError, { status: 500 });
+      return actionError(error.message, { status: 500 });
     }
-
-    return data({ ok: true });
+    return actionSuccess();
   }
 
-  const { data: event } = await supabase
-    .from('events')
-    .select('host_id, max_players, status')
-    .eq('id', eventId)
-    .single();
-
-  if (!event) {
-    return data({ ok: false, error: 'Event not found' } satisfies ActionError, { status: 404 });
-  }
-
-  if (event.status !== 'open') {
-    return data({ ok: false, error: 'Event is not open' } satisfies ActionError, { status: 400 });
-  }
-
-  if (event.host_id === user.id) {
-    return data({ ok: false, error: 'Host cannot join own event' } satisfies ActionError, {
-      status: 400,
-    });
-  }
-
-  const { count } = await supabase
-    .from('event_attendees')
-    .select('*', { count: 'exact', head: true })
-    .eq('event_id', eventId)
-    .eq('status', 'confirmed');
-
-  if (count != null && count >= event.max_players) {
-    return data({ ok: false, error: 'Event is full' } satisfies ActionError, { status: 400 });
-  }
-
-  const { error } = await supabase
-    .from('event_attendees')
-    .upsert(
-      { event_id: eventId, user_id: user.id, status: 'confirmed' },
-      { onConflict: 'event_id,user_id' },
-    );
+  const { data: status, error } = await joinEvent(supabase, eventId);
 
   if (error) {
-    return data({ ok: false, error: error.message } satisfies ActionError, { status: 500 });
+    return actionError(error.message, { status: 500 });
   }
 
-  return data({ ok: true });
+  if (status !== 'success') {
+    const failure = JOIN_FAILURE_MESSAGES[status ?? ''] ?? {
+      error: 'Failed to join event',
+      status: 500,
+    };
+    return actionError(failure.error, { status: failure.status });
+  }
+
+  return actionSuccess();
 }

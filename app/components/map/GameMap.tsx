@@ -8,6 +8,7 @@ import {
 } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
+import { MapContext } from '../../contexts/MapContext';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import {
   useLocationState,
@@ -18,16 +19,12 @@ import {
 } from '../../hooks/useLocationState';
 import { useMapPanel } from '../../hooks/useMapPanel';
 import { useTranslation } from '../../hooks/useTranslation';
-import { MAP_STYLE, VENUE_COLORS, EVENT_PIN_COLOR } from '../../lib/constants';
-import { MapNav } from '../MapNav';
+import { MAP_STYLE } from '../../lib/constants';
+import { MapNav } from '../nav/MapNav';
 
-import { EventForm } from './EventForm';
-import { EventPanelContent } from './EventPanelContent';
-import { LoginPanelContent } from './LoginPanelContent';
-import { MapPin } from './MapPin';
-import { ProfilePanelContent } from './ProfilePanelContent';
+import { EventPin, VenuePin } from './MapPin';
+import { PanelBody } from './PanelBody';
 import { SidePanel } from './SidePanel';
-import { VenuePanelContent } from './VenuePanelContent';
 
 import type { Event } from '../../types/event';
 import type { LatLng } from '../../types/geo';
@@ -68,8 +65,20 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
     setCoords,
   } = useMapPanel(events);
 
-  const { savedCity, handleCitySelect, handleCityClear } = useLocationState(flyTo);
+  useLocationState(flyTo);
   const { handleMapLoad } = useGeolocation(mapRef);
+
+  const openVenueById = useCallback(
+    (id: string) => {
+      const venue = venues.find((v) => v.id === id);
+      if (!venue) return;
+      openVenue(venue);
+      flyTo(venue);
+    },
+    [venues, openVenue, flyTo],
+  );
+
+  const mapContextValue = useMemo(() => ({ flyTo, openVenueById }), [flyTo, openVenueById]);
 
   const handleMapClick = useCallback(
     (e: MapLayerMouseEvent) => {
@@ -90,6 +99,9 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
     [flyTo, setCoords],
   );
 
+  const selectedVenueId = panel.mode === 'venue' ? panel.venue.id : null;
+  const selectedEventId = panel.mode === 'event' ? panel.event.id : null;
+
   const venueMarkers = useMemo(
     () =>
       venues.map((venue) => (
@@ -97,7 +109,7 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
           key={venue.id}
           longitude={venue.lng}
           latitude={venue.lat}
-          anchor="bottom"
+          anchor="center"
           onClick={(e) => {
             e.originalEvent.stopPropagation();
             if (isCreating) {
@@ -108,10 +120,10 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
             }
           }}
         >
-          <MapPin color={VENUE_COLORS[venue.type]} />
+          <VenuePin type={venue.type} selected={venue.id === selectedVenueId} />
         </Marker>
       )),
-    [venues, flyTo, isCreating, openVenue, setCoords],
+    [venues, flyTo, isCreating, openVenue, setCoords, selectedVenueId],
   );
 
   const eventMarkers = useMemo(
@@ -121,17 +133,21 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
           key={event.id}
           longitude={event.lng}
           latitude={event.lat}
-          anchor="bottom"
+          anchor="center"
           onClick={(e) => {
             e.originalEvent.stopPropagation();
             openEvent(event);
             flyTo(event);
           }}
         >
-          <MapPin color={EVENT_PIN_COLOR} />
+          <EventPin
+            confirmed={event.confirmed_count}
+            max={event.max_players}
+            selected={event.id === selectedEventId}
+          />
         </Marker>
       )),
-    [events, flyTo, openEvent],
+    [events, flyTo, openEvent, selectedEventId],
   );
 
   const panelTitle = (() => {
@@ -152,64 +168,50 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
   })();
 
   return (
-    <div className="relative w-full h-screen">
-      <MapNav
-        isLoggedIn={isLoggedIn}
-        savedCity={savedCity}
-        onNewEvent={openNewEvent}
-        onLogin={openLogin}
-        onProfile={openProfile}
-        onCitySelect={handleCitySelect}
-        onCityClear={handleCityClear}
-      />
+    <MapContext.Provider value={mapContextValue}>
+      <div className="relative w-full h-screen">
+        <MapNav
+          isLoggedIn={isLoggedIn}
+          onNewEvent={openNewEvent}
+          onLogin={openLogin}
+          onProfile={openProfile}
+        />
 
-      <SidePanel key={panelKey} isOpen={isOpen} onClose={close} title={panelTitle}>
-        {panel.mode === 'venue' && <VenuePanelContent venue={panel.venue} />}
-        {panel.mode === 'event' && (
-          <EventPanelContent
-            event={panel.event}
-            isHost={userId === panel.event.host_id}
+        <SidePanel key={panelKey} isOpen={isOpen} onClose={close} title={panelTitle}>
+          <PanelBody
+            panel={panel}
+            userId={userId}
             isLoggedIn={isLoggedIn}
+            venues={venues}
+            eventCoords={eventCoords}
+            onVenueFormSelect={handleVenueFormSelect}
             onMutated={onMutated}
           />
-        )}
-        {panel.mode === 'new-event' &&
-          (isLoggedIn ? (
-            <EventForm
-              venues={venues}
-              coordinates={eventCoords}
-              onVenueSelect={handleVenueFormSelect}
-              onCreated={onMutated}
-            />
-          ) : (
-            <LoginPanelContent redirectTo="/?panel=new-event" />
-          ))}
-        {panel.mode === 'login' && <LoginPanelContent />}
-        {panel.mode === 'profile' && <ProfilePanelContent />}
-      </SidePanel>
+        </SidePanel>
 
-      <Map
-        ref={mapRef}
-        initialViewState={{
-          longitude: POLAND_CENTER.lng,
-          latitude: POLAND_CENTER.lat,
-          zoom: INITIAL_ZOOM,
-        }}
-        style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }}
-        mapStyle={MAP_STYLE}
-        cursor={isCreating ? 'crosshair' : undefined}
-        onLoad={handleMapLoad}
-        onClick={handleMapClick}
-      >
-        <NavigationControl position="bottom-right" />
-        {venueMarkers}
-        {eventMarkers}
-        {isCreating && eventCoords && (
-          <Marker longitude={eventCoords.lng} latitude={eventCoords.lat} anchor="bottom">
-            <MapPin color={EVENT_PIN_COLOR} />
-          </Marker>
-        )}
-      </Map>
-    </div>
+        <Map
+          ref={mapRef}
+          initialViewState={{
+            longitude: POLAND_CENTER.lng,
+            latitude: POLAND_CENTER.lat,
+            zoom: INITIAL_ZOOM,
+          }}
+          style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }}
+          mapStyle={MAP_STYLE}
+          cursor={isCreating ? 'crosshair' : undefined}
+          onLoad={handleMapLoad}
+          onClick={handleMapClick}
+        >
+          <NavigationControl position="bottom-right" />
+          {venueMarkers}
+          {eventMarkers}
+          {isCreating && eventCoords && (
+            <Marker longitude={eventCoords.lng} latitude={eventCoords.lat} anchor="center">
+              <EventPin confirmed={0} max={4} selected />
+            </Marker>
+          )}
+        </Map>
+      </div>
+    </MapContext.Provider>
   );
 }

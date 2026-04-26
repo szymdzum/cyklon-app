@@ -5,10 +5,13 @@ import { DEFAULT_NEARBY_RADIUS_M } from '../lib/constants';
 import { serverError } from '../lib/errors.server';
 import { getNearbyEvents, getUpcomingEvents, getVenues } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
+import { setUser } from '../middleware/supabase';
 import { EventSchema } from '../types/event';
 import { VenueSchema } from '../types/venue';
 
 import type { Route } from './+types/home';
+
+export const middleware: Route.MiddlewareFunction[] = [setUser];
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -29,9 +32,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const lng = url.searchParams.get('lng');
   const hasLocation = lat != null && lng != null;
 
+  const userId = user?.id ?? null;
   const eventFetch = hasLocation
-    ? getNearbyEvents(supabase, Number(lng), Number(lat), DEFAULT_NEARBY_RADIUS_M)
-    : getUpcomingEvents(supabase);
+    ? getNearbyEvents(supabase, Number(lng), Number(lat), DEFAULT_NEARBY_RADIUS_M, userId)
+    : getUpcomingEvents(supabase, userId);
 
   const [venueResult, eventResult] = await Promise.all([getVenues(supabase), eventFetch]);
 
@@ -55,7 +59,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     venues: venues.data,
     events,
     isLoggedIn: !!user,
-    userId: user?.id ?? null,
+    userId,
   };
 }
 

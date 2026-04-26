@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 
-import { VenueSchema, VenueDetailSchema, VenueOptionSchema, VENUE_TYPES } from './venue';
+import { VenueSchema, VenueDetailSchema, VENUE_TYPES } from './venue';
 
 const validVenue = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -70,17 +70,6 @@ describe('VenueDetailSchema', () => {
       photo_url: null,
       source: 'manual',
       created_at: '2025-01-01T00:00:00Z',
-    });
-    expect(result.success).toBe(true);
-  });
-});
-
-describe('VenueOptionSchema', () => {
-  test('accepts minimal venue option', () => {
-    const result = VenueOptionSchema.safeParse({
-      id: '550e8400-e29b-41d4-a716-446655440000',
-      name: 'Planszowisko',
-      city: 'Krakow',
     });
     expect(result.success).toBe(true);
   });

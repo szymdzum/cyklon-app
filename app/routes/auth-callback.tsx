@@ -21,7 +21,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     console.error('Auth callback error:', error.message);
   }
 
-  return redirect('/login');
+  return redirect(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
 }
 
 export default function AuthCallback() {

@@ -1,14 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans:
-    'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-paper: #f6f1e3;
+  --color-paper-2: #ede5d0;
+  --color-paper-3: #e1d6b6;
+  --color-ink: #1f1d18;
+  --color-ink-2: #4a4639;
+  --color-ink-3: #8a8473;
+
+  --color-accent: #df523a;
+  --color-accent-2: #f08368;
+  --color-accent-ink: #8a2916;
+  --color-accent-soft: #fbe6dd;
+
+  --color-t-cafe: #f5e3c4;
+  --color-t-store: #d6e1f0;
+  --color-t-pub: #e3d4ed;
+  --color-t-library: #d4e6d4;
+  --color-t-club: #f1d4d0;
+  --color-t-other: #e2ddce;
+
+  --font-display: 'Instrument Serif', serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 html,
@@ -22,7 +41,6 @@ body {
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -40,8 +58,6 @@ body {
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -142,4 +158,10 @@ body {
   html {
     @apply font-sans;
   }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }

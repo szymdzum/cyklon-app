@@ -24,7 +24,7 @@ export function SidePanel({ isOpen, onClose, title, children }: SidePanelProps) 
 
       <aside
         aria-hidden={!isOpen}
-        inert={!isOpen ? true : undefined}
+        inert={!isOpen}
         className={cn(
           'fixed z-40 bg-white shadow-xl transition-transform duration-300 ease-in-out',
           'inset-x-0 bottom-0 h-3/5 max-h-[80svh] rounded-t-xl',
@@ -35,7 +35,7 @@ export function SidePanel({ isOpen, onClose, title, children }: SidePanelProps) 
         )}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-ink/10 shrink-0">
             <h2 className="text-base font-semibold truncate pr-2">{title}</h2>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t('common.close')}>
               &times;

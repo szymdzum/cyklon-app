@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { useFetcher } from 'react-router';
+import { useFetcher, useNavigate } from 'react-router';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { EVENT_TYPES, EXPERIENCE_LEVELS } from '../../types/event';
 import { Button } from '../ui/button';
+import { FormFeedback } from '../ui/form-feedback';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select } from '../ui/select';
 import { Textarea } from '../ui/textarea';
 
-import type { ActionResult } from '../../types/action';
+import type { action as eventCreateAction } from '../../routes/api.event-create';
 import type { LatLng } from '../../types/geo';
 import type { Venue } from '../../types/venue';
 
@@ -23,16 +24,22 @@ interface EventFormProps {
 
 export function EventForm({ venues, coordinates, onVenueSelect, onCreated }: EventFormProps) {
   const { t } = useTranslation();
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<typeof eventCreateAction>();
+  const navigate = useNavigate();
 
   const isSubmitting = fetcher.state !== 'idle';
-  const result = fetcher.data as ActionResult | undefined;
+  const result = fetcher.data;
   const error = result && !result.ok ? result.error : null;
   const success = result?.ok === true;
+  const redirectPath = result && !result.ok ? result.redirect : null;
 
   useEffect(() => {
     if (success) onCreated();
   }, [success, onCreated]);
+
+  useEffect(() => {
+    if (redirectPath) navigate(redirectPath);
+  }, [redirectPath, navigate]);
 
   const handleVenueChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const venueId = e.target.value;
@@ -44,7 +51,7 @@ export function EventForm({ venues, coordinates, onVenueSelect, onCreated }: Eve
   return (
     <fetcher.Form method="post" action="/api/event-create" className="space-y-4">
       {!coordinates && (
-        <p className="text-sm text-amber-600 bg-amber-50 rounded-lg p-3">
+        <p className="text-sm text-accent-ink bg-accent-soft rounded-lg p-3">
           <FormattedMessage id="event.clickMapHint" />
         </p>
       )}
@@ -174,7 +181,7 @@ export function EventForm({ venues, coordinates, onVenueSelect, onCreated }: Eve
         />
       </div>
 
-      {error && <p className="text-sm text-red-600">{String(error)}</p>}
+      <FormFeedback error={error} />
 
       <Button type="submit" className="w-full" disabled={isSubmitting || !coordinates}>
         <FormattedMessage id="event.create" />

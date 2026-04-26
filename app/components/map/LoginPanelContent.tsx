@@ -4,8 +4,11 @@ import { useFetcher } from 'react-router';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../ui/button';
+import { FormFeedback } from '../ui/form-feedback';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+
+import type { action as loginAction } from '../../routes/login';
 
 interface LoginPanelContentProps {
   redirectTo?: string;
@@ -13,16 +16,17 @@ interface LoginPanelContentProps {
 
 export function LoginPanelContent({ redirectTo = '/' }: LoginPanelContentProps) {
   const { t } = useTranslation();
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<typeof loginAction>();
   const [email, setEmail] = useState('');
 
-  const sent = fetcher.data && 'sent' in fetcher.data;
-  const error = fetcher.data && 'error' in fetcher.data ? fetcher.data.error : null;
+  const result = fetcher.data;
+  const sent = result?.ok === true;
+  const error = result && !result.ok ? result.error : null;
 
   if (sent) {
     return (
       <div className="p-4 text-center">
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-ink-2">
           <FormattedMessage id="auth.magicLinkSent" values={{ email }} />
         </p>
       </div>
@@ -31,7 +35,7 @@ export function LoginPanelContent({ redirectTo = '/' }: LoginPanelContentProps) 
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-ink-2">
         <FormattedMessage id="auth.loginRequired" />
       </p>
 
@@ -53,7 +57,7 @@ export function LoginPanelContent({ redirectTo = '/' }: LoginPanelContentProps) 
           />
         </div>
 
-        {error && <p className="text-sm text-red-600">{String(error)}</p>}
+        <FormFeedback error={error} />
 
         <Button type="submit" className="w-full" disabled={fetcher.state !== 'idle'}>
           <FormattedMessage id="auth.sendMagicLink" />

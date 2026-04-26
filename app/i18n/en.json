@@ -9,8 +9,11 @@
   "nav.login": "Log in",
   "nav.profile": "Profile",
 
-  "citySearch.placeholder": "Search city...",
-  "citySearch.noResults": "No results",
+  "search.placeholder": "Search city, district, venue…",
+  "search.empty": "Nothing matches. Try \"Mokotów\" or \"Pionek\".",
+  "search.group.cities": "Cities",
+  "search.group.districts": "Districts",
+  "search.group.venues": "Venues",
 
   "venue.type.cafe": "Cafe",
   "venue.type.store": "Store",

@@ -9,8 +9,11 @@
   "nav.login": "Zaloguj się",
   "nav.profile": "Profil",
 
-  "citySearch.placeholder": "Szukaj miasta...",
-  "citySearch.noResults": "Brak wyników",
+  "search.placeholder": "Szukaj miasta, dzielnicy, lokalu…",
+  "search.empty": "Nic nie pasuje. Spróbuj „Mokotów” albo „Pionek”.",
+  "search.group.cities": "Miasta",
+  "search.group.districts": "Dzielnice",
+  "search.group.venues": "Lokale",
 
   "venue.type.cafe": "Kawiarnia",
   "venue.type.store": "Sklep",

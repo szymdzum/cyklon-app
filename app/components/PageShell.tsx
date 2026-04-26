@@ -6,25 +6,23 @@ const MAX_WIDTH_CLASSES = {
   '3xl': 'max-w-3xl',
 } as const;
 
-export function PageShell({
-  title,
-  maxWidth = '3xl',
-  children,
-}: {
+interface PageShellProps {
   title: string;
   maxWidth?: keyof typeof MAX_WIDTH_CLASSES;
   children: React.ReactNode;
-}) {
+}
+
+export function PageShell({ title, maxWidth = '3xl', children }: PageShellProps) {
   const widthClass = MAX_WIDTH_CLASSES[maxWidth];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-4 py-3">
+    <div className="min-h-screen bg-paper">
+      <header className="bg-paper-2 border-b border-ink/10 px-4 py-3">
         <div className={`${widthClass} mx-auto flex items-center gap-4`}>
-          <Link to="/" className="text-sm text-blue-600 hover:underline">
+          <Link to="/" className="text-sm text-accent-ink hover:underline">
             &larr; <FormattedMessage id="nav.backToMap" />
           </Link>
-          <h1 className="text-lg font-semibold">{title}</h1>
+          <h1 className="text-lg font-semibold text-ink">{title}</h1>
         </div>
       </header>
       <main className={`${widthClass} mx-auto p-4 space-y-6`}>{children}</main>

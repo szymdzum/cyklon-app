@@ -1,21 +1,15 @@
-import { data } from 'react-router';
-
+import { actionError, actionSuccess, parseForm, requireApiUser } from '../lib/api-action.server';
 import { supabaseContext, userContext } from '../middleware/context';
+import { setUser } from '../middleware/supabase';
+import { EventDeleteFormSchema } from '../types/event';
 
-import type { ActionError } from '../types/action';
 import type { Route } from './+types/api.event-delete';
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const user = context.get(userContext);
-  if (!user) {
-    return data({ ok: false, error: 'Unauthorized' } satisfies ActionError, { status: 401 });
-  }
+export const middleware: Route.MiddlewareFunction[] = [setUser];
 
-  const formData = await request.formData();
-  const eventId = String(formData.get('eventId') ?? '');
-  if (!eventId) {
-    return data({ ok: false, error: 'Missing eventId' } satisfies ActionError, { status: 400 });
-  }
+export async function action({ request, context }: Route.ActionArgs) {
+  const user = requireApiUser(context.get(userContext));
+  const { eventId } = await parseForm(request, EventDeleteFormSchema);
 
   const supabase = context.get(supabaseContext);
 
@@ -26,18 +20,18 @@ export async function action({ request, context }: Route.ActionArgs) {
     .single();
 
   if (!event) {
-    return data({ ok: false, error: 'Event not found' } satisfies ActionError, { status: 404 });
+    return actionError('Event not found', { status: 404 });
   }
 
   if (event.host_id !== user.id) {
-    return data({ ok: false, error: 'Not the host' } satisfies ActionError, { status: 403 });
+    return actionError('Not the host', { status: 403 });
   }
 
   const { error } = await supabase.from('events').delete().eq('id', eventId);
 
   if (error) {
-    return data({ ok: false, error: error.message } satisfies ActionError, { status: 500 });
+    return actionError(error.message, { status: 500 });
   }
 
-  return data({ ok: true });
+  return actionSuccess();
 }

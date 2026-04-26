@@ -3,20 +3,15 @@ import { FormattedMessage } from 'react-intl';
 import { useFetcher } from 'react-router';
 
 import { Button } from '../ui/button';
+import { FormFeedback } from '../ui/form-feedback';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 
-interface ProfileData {
-  profile: {
-    username: string;
-    city: string;
-    bgg_username: string | null;
-  } | null;
-}
+import type { action as profileAction, loader as profileLoader } from '../../routes/api.profile';
 
 export function ProfilePanelContent() {
-  const loadFetcher = useFetcher<ProfileData>();
-  const saveFetcher = useFetcher();
+  const loadFetcher = useFetcher<typeof profileLoader>();
+  const saveFetcher = useFetcher<typeof profileAction>();
 
   useEffect(() => {
     if (loadFetcher.state === 'idle' && !loadFetcher.data) {
@@ -26,20 +21,20 @@ export function ProfilePanelContent() {
 
   const profile = loadFetcher.data?.profile ?? null;
   const isLoading = !loadFetcher.data && loadFetcher.state !== 'idle';
-  const saveResult = saveFetcher.data as { saved?: boolean; error?: string } | undefined;
+  const saveResult = saveFetcher.data;
+  const saved = saveResult?.ok === true;
+  const saveError = saveResult && !saveResult.ok ? saveResult.error : null;
 
   if (isLoading) {
-    return <div className="text-sm text-gray-400 py-4 text-center">...</div>;
+    return <div className="text-sm text-ink-3 py-4 text-center">...</div>;
   }
 
   return (
     <div className="space-y-4">
-      {saveResult?.saved && (
-        <p className="text-sm text-green-600">
-          <FormattedMessage id="profile.saved" />
-        </p>
-      )}
-      {saveResult?.error && <p className="text-sm text-red-600">{saveResult.error}</p>}
+      <FormFeedback
+        success={saved ? <FormattedMessage id="profile.saved" /> : null}
+        error={saveError}
+      />
 
       <saveFetcher.Form method="post" action="/api/profile" className="space-y-4">
         <div>
