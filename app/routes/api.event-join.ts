@@ -5,7 +5,7 @@ import {
   requireApiUser,
   requireProfile,
 } from '../lib/api-action.server';
-import { joinEvent } from '../lib/queries.server';
+import { JOIN_FAILURE_MESSAGES, joinEvent } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { setUser } from '../middleware/supabase';
 import { EventJoinFormSchema } from '../types/event';
@@ -13,14 +13,6 @@ import { EventJoinFormSchema } from '../types/event';
 import type { Route } from './+types/api.event-join';
 
 export const middleware: Route.MiddlewareFunction[] = [setUser];
-
-const JOIN_FAILURE_MESSAGES: Record<string, { error: string; status: number }> = {
-  unauthorized: { error: 'Unauthorized', status: 401 },
-  not_found: { error: 'Event not found', status: 404 },
-  not_open: { error: 'Event is not open', status: 400 },
-  is_host: { error: 'Host cannot join own event', status: 400 },
-  full: { error: 'Event is full', status: 400 },
-};
 
 export async function action({ request, context }: Route.ActionArgs) {
   const user = requireApiUser(context.get(userContext));
