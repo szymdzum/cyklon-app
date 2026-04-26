@@ -476,6 +476,7 @@ export type Database = {
         };
         Returns: string;
       };
+      delete_event: { Args: { p_event_id: string }; Returns: string };
       disablelongtransactions: { Args: never; Returns: string };
       dropgeometrycolumn:
         | {

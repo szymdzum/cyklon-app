@@ -1,6 +1,7 @@
 import { data } from 'react-router';
 
-import { actionError, actionSuccess, parseForm, requireApiUser } from '../lib/api-action.server';
+import { actionError, actionSuccess, parseForm } from '../lib/api-action.server';
+import { requireApiUser } from '../lib/auth.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { setUser } from '../middleware/supabase';
 import { ProfileFormSchema, ProfileSchema } from '../types/profile';

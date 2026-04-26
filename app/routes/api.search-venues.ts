@@ -1,6 +1,7 @@
 import { data } from 'react-router';
 import { z } from 'zod/v4';
 
+import { logger } from '../lib/logger';
 import { supabaseContext } from '../middleware/context';
 import { VENUE_TYPES } from '../types/venue';
 
@@ -33,13 +34,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   });
 
   if (error) {
-    console.error('Venue search failed:', error);
+    logger.error('Venue search failed', { error });
     return data({ results: [] as VenueSearchResult[] });
   }
 
   const parsed = z.array(VenueRowSchema).safeParse(rows);
   if (!parsed.success) {
-    console.error('Venue search validation failed:', parsed.error.issues);
+    logger.error('Venue search validation failed', { issues: parsed.error.issues });
     return data({ results: [] as VenueSearchResult[] });
   }
 

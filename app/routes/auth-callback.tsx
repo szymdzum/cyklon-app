@@ -1,5 +1,6 @@
 import { redirect } from 'react-router';
 
+import { logger } from '../lib/logger';
 import { safeRedirectPath } from '../lib/redirect';
 import { supabaseContext } from '../middleware/context';
 
@@ -18,7 +19,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       return redirect(redirectTo);
     }
 
-    console.error('Auth callback error:', error.message);
+    logger.error('Auth callback error', { message: error.message });
   }
 
   return redirect(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);

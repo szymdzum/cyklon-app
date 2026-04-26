@@ -36,8 +36,13 @@ export const SearchResultSchema = z.discriminatedUnion('kind', [
   VenueSearchResultSchema,
 ]);
 
+export const PlacesResponseSchema = z.object({ results: z.array(PlaceSearchResultSchema) });
+export const VenuesResponseSchema = z.object({ results: z.array(VenueSearchResultSchema) });
+
 export type CitySearchResult = z.infer<typeof CitySearchResultSchema>;
 export type DistrictSearchResult = z.infer<typeof DistrictSearchResultSchema>;
 export type VenueSearchResult = z.infer<typeof VenueSearchResultSchema>;
 export type PlaceSearchResult = z.infer<typeof PlaceSearchResultSchema>;
 export type SearchResult = z.infer<typeof SearchResultSchema>;
+export type PlacesResponse = z.infer<typeof PlacesResponseSchema>;
+export type VenuesResponse = z.infer<typeof VenuesResponseSchema>;

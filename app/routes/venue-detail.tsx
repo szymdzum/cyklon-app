@@ -8,6 +8,7 @@ import { PageShell } from '../components/PageShell';
 import { Badge } from '../components/ui/badge';
 import { MAP_STYLE, UUID_RE } from '../lib/constants';
 import { notFound, serverError } from '../lib/errors.server';
+import { logger } from '../lib/logger';
 import { getVenueById } from '../lib/queries.server';
 import { safeHostname } from '../lib/url';
 import { supabaseContext } from '../middleware/context';
@@ -38,7 +39,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const result = z.array(VenueDetailSchema).safeParse(rows);
 
   if (!result.success) {
-    console.error('Venue detail validation failed', result.error.issues);
+    logger.error('Venue detail validation failed', { issues: result.error.issues });
     serverError('Invalid venue data');
   }
 

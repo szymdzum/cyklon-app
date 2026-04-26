@@ -1,5 +1,7 @@
 import { z } from 'zod/v4';
 
+import { logger } from './logger';
+
 import type { CitySearchResult, DistrictSearchResult, PlaceSearchResult } from '../types/search';
 
 const PLACE_TYPES = [
@@ -97,7 +99,7 @@ export async function searchPhotonPlaces(q: string): Promise<PlaceSearchResult[]
 
     return classifyPhotonFeatures(parsed.data.features);
   } catch (err) {
-    console.error('Geocode fetch failed:', err);
+    logger.error('Geocode fetch failed', { err });
     return [];
   }
 }

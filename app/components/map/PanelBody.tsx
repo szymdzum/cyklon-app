@@ -4,8 +4,8 @@ import { LoginPanelContent } from './LoginPanelContent';
 import { ProfilePanelContent } from './ProfilePanelContent';
 import { VenuePanelContent } from './VenuePanelContent';
 
-import type { PanelState } from '../../hooks/useMapPanel';
 import type { LatLng } from '../../types/geo';
+import type { PanelState } from '../../types/panel';
 import type { Venue } from '../../types/venue';
 
 interface PanelBodyProps {

@@ -1,4 +1,4 @@
-import type { TypedSupabaseClient } from '../middleware/context';
+import type { TypedSupabaseClient } from './supabase.server';
 import type { Database } from '../types/database';
 
 type CreateEventArgs = Database['public']['Functions']['create_event']['Args'];
@@ -51,32 +51,6 @@ export function joinEvent(supabase: TypedSupabaseClient, eventId: string) {
   return supabase.rpc('join_event', { p_event_id: eventId });
 }
 
-export const JOIN_FAILURE_MESSAGES: Record<string, { error: string; status: number }> = {
-  unauthorized: { error: 'Unauthorized', status: 401 },
-  not_found: { error: 'Event not found', status: 404 },
-  not_open: { error: 'Event is not open', status: 400 },
-  is_host: { error: 'Host cannot join own event', status: 400 },
-  full: { error: 'Event is full', status: 400 },
-};
-
-export type DeleteEventResult = { ok: true } | { ok: false; status: number; error: string };
-
-export async function deleteEvent(
-  supabase: TypedSupabaseClient,
-  eventId: string,
-  userId: string,
-): Promise<DeleteEventResult> {
-  const { data: event } = await supabase
-    .from('events')
-    .select('host_id')
-    .eq('id', eventId)
-    .single();
-
-  if (!event) return { ok: false, status: 404, error: 'Event not found' };
-  if (event.host_id !== userId) return { ok: false, status: 403, error: 'Not the host' };
-
-  const { error } = await supabase.from('events').delete().eq('id', eventId);
-  if (error) return { ok: false, status: 500, error: error.message };
-
-  return { ok: true };
+export function deleteEvent(supabase: TypedSupabaseClient, eventId: string) {
+  return supabase.rpc('delete_event', { p_event_id: eventId });
 }

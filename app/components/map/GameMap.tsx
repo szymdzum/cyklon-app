@@ -10,16 +10,11 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { MapContext } from '../../contexts/MapContext';
 import { useGeolocation } from '../../hooks/useGeolocation';
-import {
-  useLocationState,
-  FLY_ZOOM,
-  FLY_DURATION,
-  POLAND_CENTER,
-  INITIAL_ZOOM,
-} from '../../hooks/useLocationState';
+import { useLocationState } from '../../hooks/useLocationState';
 import { useMapPanel } from '../../hooks/useMapPanel';
 import { useTranslation } from '../../hooks/useTranslation';
 import { MAP_STYLE } from '../../lib/constants';
+import { POLAND_CENTER, INITIAL_ZOOM, FLY_ZOOM, FLY_DURATION } from '../../lib/map-config';
 import { MapNav } from '../nav/MapNav';
 
 import { EventPin, VenuePin } from './MapPin';
@@ -134,6 +129,7 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
           longitude={event.lng}
           latitude={event.lat}
           anchor="center"
+          offset={[0, -24]}
           onClick={(e) => {
             e.originalEvent.stopPropagation();
             openEvent(event);
@@ -206,7 +202,12 @@ export function GameMap({ venues, events, isLoggedIn, userId }: Readonly<GameMap
           {venueMarkers}
           {eventMarkers}
           {isCreating && eventCoords && (
-            <Marker longitude={eventCoords.lng} latitude={eventCoords.lat} anchor="center">
+            <Marker
+              longitude={eventCoords.lng}
+              latitude={eventCoords.lat}
+              anchor="center"
+              offset={[0, -24]}
+            >
               <EventPin confirmed={0} max={4} selected />
             </Marker>
           )}

@@ -2,9 +2,9 @@ import maplibregl from 'maplibre-gl';
 import { useCallback, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
-import type { MapRef } from 'react-map-gl/maplibre';
+import { FLY_ZOOM } from '../lib/map-config';
 
-const FLY_ZOOM = 13;
+import type { MapRef } from 'react-map-gl/maplibre';
 
 export function useGeolocation(mapRef: React.RefObject<MapRef | null>) {
   const [, setSearchParams] = useSearchParams();

@@ -31,7 +31,10 @@ export function EventForm({ venues, coordinates, onVenueSelect, onCreated }: Eve
   const result = fetcher.data;
   const error = result && !result.ok ? result.error : null;
   const success = result?.ok === true;
-  const redirectPath = result && !result.ok ? result.redirect : null;
+  const redirectPath =
+    result && !result.ok && 'redirect' in result && typeof result.redirect === 'string'
+      ? result.redirect
+      : null;
 
   useEffect(() => {
     if (success) onCreated();

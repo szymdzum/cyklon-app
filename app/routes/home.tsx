@@ -3,6 +3,7 @@ import { z } from 'zod/v4';
 import { GameMap } from '../components/map/GameMap';
 import { DEFAULT_NEARBY_RADIUS_M } from '../lib/constants';
 import { serverError } from '../lib/errors.server';
+import { logger } from '../lib/logger';
 import { getNearbyEvents, getUpcomingEvents, getVenues } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { setUser } from '../middleware/supabase';
@@ -41,12 +42,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
   if (venueResult.error) serverError('Failed to load venues');
   if (eventResult.error) {
-    console.error('Failed to load events', eventResult.error);
+    logger.error('Failed to load events', { error: eventResult.error });
   }
 
   const venues = z.array(VenueSchema).safeParse(venueResult.data);
   if (!venues.success) {
-    console.error('Venue validation failed', venues.error.issues);
+    logger.error('Venue validation failed', { issues: venues.error.issues });
     serverError('Invalid venue data');
   }
 

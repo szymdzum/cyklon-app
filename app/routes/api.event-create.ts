@@ -1,10 +1,5 @@
-import {
-  actionError,
-  actionSuccess,
-  parseForm,
-  requireApiUser,
-  requireProfile,
-} from '../lib/api-action.server';
+import { actionError, actionSuccess, parseForm } from '../lib/api-action.server';
+import { requireApiUser, requireProfile } from '../lib/auth.server';
 import { createEvent } from '../lib/queries.server';
 import { supabaseContext, userContext } from '../middleware/context';
 import { setUser } from '../middleware/supabase';
